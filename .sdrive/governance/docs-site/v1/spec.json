@@ -1,0 +1,615 @@
+{
+  "feature": "docs-site",
+  "title": "Dioxus Documentation Site for SpecDrive",
+  "version": 1,
+  "overview": {
+    "problemStatement": "SpecDrive ships 65 kB of command reference, agent instructions, and schema notes as raw repository Markdown, and the published surface is a GitHub README. A developer cannot browse it, cannot search it, and cannot follow a single end-to-end path from install to archive without stitching six files together. Every neighbouring spec-driven tool presents a browsable docs site; SpecDrive does not.",
+    "proposedSolution": "Build a static documentation site with Dioxus 0.7, pre-rendered to HTML and hydrated in the browser. Content stays in the repository's Markdown, addressed by one navigation manifest and rendered by a build-time pipeline that also produces the per-page table of contents, the search index, highlighted code, and per-page metadata. The reading experience follows the TanStack docs pattern: persistent section sidebar, centre prose column, in-page table of contents, previous/next footer, Ctrl/Cmd+K search, light/dark themes, and a 404 that helps.",
+    "targetAudience": "Developers adopting SpecDrive, agent and workflow authors extending its slash commands, and maintainers publishing usage documentation.",
+    "assumptions": [
+      "The site lives in docs-site/ and is not part of the npm package (CON-107).",
+      "Dioxus 0.7.x is the target and dx is available in CI.",
+      "GitHub Pages is the host; there is no application server at runtime.",
+      "Documentation is English-only in v1.",
+      "The existing docs/*.md files are accurate enough to publish; corrections happen in place, not in a copy."
+    ],
+    "outOfScope": [
+      "Archived documentation versions: only the current docs are published; per-version archives are deferred.",
+      "Translated documentation: English only in v1.",
+      "Comments, accounts, and forums.",
+      "An interactive API playground or a browser-based spec editor.",
+      "Site analytics beyond a privacy-preserving page counter, if one is added at all.",
+      "Search over CHANGELOG history; only current pages are indexed."
+    ]
+  },
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Browse the documentation like a modern docs site",
+      "role": "a developer evaluating SpecDrive",
+      "want": "a three-pane documentation site with section navigation, an in-page table of contents, and previous/next links",
+      "benefit": "I can move through the material without losing my place",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-001",
+          "text": "Given any documentation page, when it is rendered, then a persistent left sidebar lists every section and page, the content occupies the centre column, and a right-hand table of contents lists every heading on the page with an anchor link."
+        },
+        {
+          "id": "AC-002",
+          "text": "Given a page with headings, when I select a table-of-contents entry, then the URL hash updates and the matching heading scrolls into view below the sticky header."
+        },
+        {
+          "id": "AC-003",
+          "text": "Given the last page of a section, when I reach the footer, then the previous and next links follow navigation order and are hidden only at the first and last page of the whole site."
+        },
+        {
+          "id": "AC-004",
+          "text": "Given the site root, when it loads, then a landing page presents the product summary, the install command, the workflow pipeline, and links into the quickstart and the CLI reference."
+        },
+        {
+          "id": "AC-024",
+          "text": "Given an unknown URL, when it is requested, then a 404 page renders with the sidebar, a search prompt, and links to the home and quickstart pages, and the static host serves an HTTP 404 status."
+        }
+      ]
+    },
+    {
+      "id": "US-002",
+      "title": "Complete the quickstart without reading source",
+      "role": "a developer new to SpecDrive",
+      "want": "an end-to-end quickstart with the real commands and the output they produce",
+      "benefit": "I can adopt the workflow in one sitting",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-005",
+          "text": "Given the quickstart page, when I follow it from top to bottom against SpecDrive v1.1, then every command runs (npm install, sdrive init, /sdrive:constitution, /sdrive:propose, sdrive approve, /sdrive:apply, /sdrive:test, /sdrive:review, /sdrive:archive) and produces the documented result."
+        },
+        {
+          "id": "AC-006",
+          "text": "Given a quickstart step that changes project state, when I complete it, then the page shows the resulting file tree, gate state, or sdrive status output so I can confirm the step worked."
+        }
+      ]
+    },
+    {
+      "id": "US-003",
+      "title": "Look up any terminal command",
+      "role": "a developer using the CLI",
+      "want": "a reference page for every sdrive command with syntax, options, exit codes, and examples",
+      "benefit": "I never have to guess a flag or read the source",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-007",
+          "text": "Given the CLI reference, when the site is built, then it contains one section per command registered in src/index.js, and the build fails naming any registered command that has no reference section."
+        },
+        {
+          "id": "AC-008",
+          "text": "Given a command section, when I read it, then it states the command's purpose, usage syntax, options and flags, exit codes, and at least one runnable example."
+        },
+        {
+          "id": "AC-009",
+          "text": "Given a fenced code block, when it renders, then it is syntax highlighted at build time and offers a copy button that copies the exact source and announces success."
+        },
+        {
+          "id": "AC-010",
+          "text": "Given a fenced block with an unknown language, when it renders, then it falls back to escaped plain text without failing the build."
+        }
+      ]
+    },
+    {
+      "id": "US-004",
+      "title": "Understand slash commands and gates",
+      "role": "a workflow author",
+      "want": "a page for every /sdrive:* command with its agent file, gates, permissions, and artifacts",
+      "benefit": "I can extend or debug the workflow safely",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-011",
+          "text": "Given the slash-command reference, when built, then it lists every command in commands/manifest.json with its description, agent file, gates, and validators."
+        },
+        {
+          "id": "AC-012",
+          "text": "Given a slash-command page, when I read it, then it names the artifacts the command writes and the human gates it pauses at."
+        }
+      ]
+    },
+    {
+      "id": "US-005",
+      "title": "Find a topic instantly",
+      "role": "a returning reader",
+      "want": "instant client-side search with a keyboard shortcut",
+      "benefit": "I can jump straight to a topic",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-013",
+          "text": "Given any page, when I press Ctrl/Cmd+K, then a search dialog opens with focus in its input, and Escape closes it and restores focus to the trigger."
+        },
+        {
+          "id": "AC-014",
+          "text": "Given a query, when I type, then results are ranked by title, then section, then body match and show breadcrumb and snippet; Arrow Up/Down moves the selection and Enter opens the highlighted page."
+        },
+        {
+          "id": "AC-015",
+          "text": "Given a query with no matches, when results settle, then the dialog states that nothing matched and offers section shortcuts instead of an empty list."
+        }
+      ]
+    },
+    {
+      "id": "US-006",
+      "title": "Publish docs without touching Rust",
+      "role": "a maintainer",
+      "want": "to add or edit documentation in Markdown plus one navigation manifest entry",
+      "benefit": "content changes never require writing components",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-016",
+          "text": "Given a Markdown file under docs/ or docs-site/content/ that is listed in docs-site/nav.json, when the site builds, then the page appears at its slug with no Rust change."
+        },
+        {
+          "id": "AC-017",
+          "text": "Given a navigation entry whose source file is missing, or a Markdown page that is not reachable from the navigation, when the docs check runs, then it fails naming the entry or the orphan file."
+        },
+        {
+          "id": "AC-023",
+          "text": "Given docs/quickstart.md is edited in the repository, when the site is built, then the published quickstart reflects the edit and no second copy of that text exists under docs-site/."
+        }
+      ]
+    },
+    {
+      "id": "US-007",
+      "title": "Read on a phone, in dark mode, with a screen reader",
+      "role": "a mobile or assistive-technology user",
+      "want": "a drawer navigation, a persistent theme choice, and semantic markup",
+      "benefit": "the documentation works on my device and with my tooling",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-018",
+          "text": "Given a viewport narrower than 768 px, when I open a page, then the sidebar becomes a drawer opened by a labelled button, the content takes the full width, and code blocks scroll horizontally instead of overflowing."
+        },
+        {
+          "id": "AC-019",
+          "text": "Given I choose light, dark, or system, when I navigate to another page, then the choice persists and the page paints in the chosen theme without a flash of the other theme."
+        },
+        {
+          "id": "AC-020",
+          "text": "Given keyboard or screen-reader use, when I traverse a page, then landmarks, a skip link, a logical focus order, and correct dialog semantics are present, and an axe scan of the representative pages reports no violations."
+        }
+      ]
+    },
+    {
+      "id": "US-008",
+      "title": "Ship the site automatically",
+      "role": "a maintainer",
+      "want": "CI to build the static site and deploy it to GitHub Pages",
+      "benefit": "docs publish on every merge without manual steps",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-021",
+          "text": "Given a merge to main, when the docs workflow runs, then it installs the pinned Rust toolchain and dx, builds the static site, fails on documentation drift, and deploys the built directory to GitHub Pages."
+        },
+        {
+          "id": "AC-022",
+          "text": "Given the built output, when a static host serves a page, then the response is prerendered HTML with a unique title, description, canonical URL, and Open Graph tags, and the build emits sitemap.xml and robots.txt."
+        }
+      ]
+    },
+    {
+      "id": "US-009",
+      "title": "Trust the build with markup and credentials",
+      "role": "the project owner",
+      "want": "a build that cannot execute injected markup and stays reproducible",
+      "benefit": "publishing docs does not widen the project's attack surface",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-025",
+          "text": "Given a Markdown page containing a script element or an event-handler attribute, when the site is built, then the output contains escaped text and no executable script."
+        },
+        {
+          "id": "AC-029",
+          "text": "Given a clean CI runner with a warm dependency cache, when the docs build runs, then it completes in under three minutes."
+        },
+        {
+          "id": "AC-030",
+          "text": "Given the repository, when a contributor checks out the docs site, then rust-toolchain.toml pins the toolchain and a committed Cargo.lock resolves the build."
+        },
+        {
+          "id": "AC-032",
+          "text": "Given a built page, when I inspect its head, then a Content-Security-Policy meta element forbids inline script and framing, and the page carries a no-referrer policy."
+        },
+        {
+          "id": "AC-033",
+          "text": "Given a search query or route slug containing control characters, markup, or an over-long string, when it is processed, then it is bounded and escaped and the site does not render it as markup."
+        },
+        {
+          "id": "AC-034",
+          "text": "Given the deployed site, when I load any page, then all assets and canonical links use HTTPS and no request is blocked as mixed content."
+        }
+      ]
+    },
+    {
+      "id": "US-010",
+      "title": "Fast, versioned reading",
+      "role": "a reader on a slow connection or returning to a specific version",
+      "want": "a light initial payload, quick search, and a version badge",
+      "benefit": "I can trust what I read is current and it loads quickly",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-026",
+          "text": "Given JavaScript is disabled, when I open a page, then its full content and navigation links are present in the HTML."
+        },
+        {
+          "id": "AC-027",
+          "text": "Given a mid-tier mobile device on a 4G profile, when I load a representative page, then LCP is at most 2.5 s, cumulative layout shift is at most 0.1, and the initial compressed payload is at most 900 kB."
+        },
+        {
+          "id": "AC-028",
+          "text": "Given the search index, when it is built, then it is at most 300 kB compressed and a query completes in at most 16 ms on the reference machine."
+        },
+        {
+          "id": "AC-031",
+          "text": "Given a nested page, when it renders, then breadcrumbs show Docs > Section > Page and the header shows the documentation version read from package.json at build time."
+        }
+      ]
+    }
+  ],
+  "functionalRequirements": [
+    {
+      "id": "FR-001",
+      "text": "The documentation site MUST be a Dioxus 0.7 application in docs-site/ using the first-party router, and MUST pre-render every page to static HTML that hydrates on the client.",
+      "linkedAcceptanceCriteria": [
+        "AC-001",
+        "AC-022"
+      ]
+    },
+    {
+      "id": "FR-002",
+      "text": "The site MUST build pages from Markdown sources listed in docs-site/nav.json, with no page content hard-coded in Rust components.",
+      "linkedAcceptanceCriteria": [
+        "AC-016",
+        "AC-017"
+      ]
+    },
+    {
+      "id": "FR-003",
+      "text": "The site MUST provide a three-pane layout with a persistent section sidebar, the page body, and a page table of contents, plus previous/next navigation in reading order.",
+      "linkedAcceptanceCriteria": [
+        "AC-002",
+        "AC-003"
+      ]
+    },
+    {
+      "id": "FR-004",
+      "text": "The site root MUST serve a landing page with the product summary, install command, workflow pipeline, and entry links.",
+      "linkedAcceptanceCriteria": [
+        "AC-004"
+      ]
+    },
+    {
+      "id": "FR-005",
+      "text": "The site MUST include an end-to-end quickstart covering install, init, constitution, propose, approval, apply, test, review, and archive, showing the state change after every step.",
+      "linkedAcceptanceCriteria": [
+        "AC-005",
+        "AC-006"
+      ]
+    },
+    {
+      "id": "FR-006",
+      "text": "The site MUST document every CLI command registered in src/index.js with purpose, usage, options, exit codes, and a runnable example.",
+      "linkedAcceptanceCriteria": [
+        "AC-007",
+        "AC-008"
+      ]
+    },
+    {
+      "id": "FR-007",
+      "text": "The site MUST document every slash command in commands/manifest.json with its agent file, gates, validators, written artifacts, and permission rules.",
+      "linkedAcceptanceCriteria": [
+        "AC-011",
+        "AC-012"
+      ]
+    },
+    {
+      "id": "FR-008",
+      "text": "The site MUST offer client-side full-text search over titles, sections, and body text, opened with Ctrl/Cmd+K, ranked, keyboard operable, with a no-results state.",
+      "linkedAcceptanceCriteria": [
+        "AC-013",
+        "AC-014",
+        "AC-015"
+      ]
+    },
+    {
+      "id": "FR-009",
+      "text": "The site MUST syntax-highlight code blocks at build time and provide a copy-to-clipboard control that copies the exact source.",
+      "linkedAcceptanceCriteria": [
+        "AC-009",
+        "AC-010"
+      ]
+    },
+    {
+      "id": "FR-010",
+      "text": "The site MUST offer light, dark, and system themes, persist the choice, and paint the correct theme before hydration.",
+      "linkedAcceptanceCriteria": [
+        "AC-019"
+      ]
+    },
+    {
+      "id": "FR-011",
+      "text": "The site MUST be responsive, replacing the sidebar with a labelled drawer below 768 px.",
+      "linkedAcceptanceCriteria": [
+        "AC-018"
+      ]
+    },
+    {
+      "id": "FR-012",
+      "text": "The site MUST meet WCAG 2.2 AA: landmarks, skip link, focus order, dialog semantics, and reduced-motion support.",
+      "linkedAcceptanceCriteria": [
+        "AC-020",
+        "AC-026"
+      ]
+    },
+    {
+      "id": "FR-013",
+      "text": "The site MUST emit per-page metadata (title, description, canonical, Open Graph) plus sitemap.xml and robots.txt.",
+      "linkedAcceptanceCriteria": [
+        "AC-022"
+      ]
+    },
+    {
+      "id": "FR-014",
+      "text": "The site MUST serve a 404 page for unknown routes, with navigation, search, and recovery links.",
+      "linkedAcceptanceCriteria": [
+        "AC-024"
+      ]
+    },
+    {
+      "id": "FR-015",
+      "text": "A GitHub Actions workflow MUST build and deploy the site to GitHub Pages on pushes to main.",
+      "linkedAcceptanceCriteria": [
+        "AC-021"
+      ]
+    },
+    {
+      "id": "FR-016",
+      "text": "The site MUST render the existing docs/*.md files as canonical sources rather than maintaining a second copy of the same text.",
+      "linkedAcceptanceCriteria": [
+        "AC-023"
+      ]
+    },
+    {
+      "id": "FR-017",
+      "text": "The documentation check MUST fail when a CLI command, slash command, navigation entry, or Markdown source is missing from the site, and when a nav entry points at a missing file.",
+      "linkedAcceptanceCriteria": [
+        "AC-007",
+        "AC-017"
+      ]
+    },
+    {
+      "id": "FR-018",
+      "text": "The site MUST show breadcrumbs and a documentation version badge derived from package.json at build time.",
+      "linkedAcceptanceCriteria": [
+        "AC-031"
+      ]
+    },
+    {
+      "id": "FR-019",
+      "text": "The Markdown pipeline MUST escape raw HTML by default and MUST NOT emit executable script or event-handler attributes from content.",
+      "linkedAcceptanceCriteria": [
+        "AC-025"
+      ]
+    }
+  ],
+  "nonFunctionalRequirements": [
+    {
+      "id": "NFR-001",
+      "text": "On a mid-tier mobile device on a 4G profile, a representative page MUST reach LCP at most 2.5 s with CLS at most 0.1, and the initial compressed payload MUST stay at most 900 kB.",
+      "linkedAcceptanceCriteria": [
+        "AC-027"
+      ]
+    },
+    {
+      "id": "NFR-002",
+      "text": "The search index MUST stay at most 300 kB compressed and queries MUST complete in at most 16 ms.",
+      "linkedAcceptanceCriteria": [
+        "AC-028"
+      ]
+    },
+    {
+      "id": "NFR-003",
+      "text": "Every shipped page MUST meet WCAG 2.2 AA and pass an axe scan with zero violations.",
+      "linkedAcceptanceCriteria": [
+        "AC-020"
+      ]
+    },
+    {
+      "id": "NFR-004",
+      "text": "Rendered content MUST be safe against stored XSS: raw HTML is escaped unless a sanitizer explicitly allows it (CON-516).",
+      "linkedAcceptanceCriteria": [
+        "AC-025"
+      ]
+    },
+    {
+      "id": "NFR-005",
+      "text": "The site MUST remain readable with JavaScript disabled and MUST support the last two versions of Chrome, Firefox, Safari, and Edge.",
+      "linkedAcceptanceCriteria": [
+        "AC-026"
+      ]
+    },
+    {
+      "id": "NFR-006",
+      "text": "A CI build with a warm dependency cache MUST complete in under three minutes.",
+      "linkedAcceptanceCriteria": [
+        "AC-029"
+      ]
+    },
+    {
+      "id": "NFR-007",
+      "text": "Adding a page MUST require only a Markdown file and a navigation entry; duplicated page text MUST NOT exist.",
+      "linkedAcceptanceCriteria": [
+        "AC-016",
+        "AC-023"
+      ]
+    },
+    {
+      "id": "NFR-008",
+      "text": "The build MUST be reproducible: rust-toolchain.toml pins the toolchain and Cargo.lock is committed.",
+      "linkedAcceptanceCriteria": [
+        "AC-030"
+      ]
+    },
+    {
+      "id": "NFR-009",
+      "text": "Every page MUST carry a Content-Security-Policy that forbids inline script and framing, plus a no-referrer policy (CON-513).",
+      "linkedAcceptanceCriteria": [
+        "AC-032"
+      ]
+    },
+    {
+      "id": "NFR-010",
+      "text": "Route slugs and search queries MUST be bounded and escaped before use (CON-515).",
+      "linkedAcceptanceCriteria": [
+        "AC-033"
+      ]
+    },
+    {
+      "id": "NFR-011",
+      "text": "The published site MUST be HTTPS-only with no mixed content (CON-519).",
+      "linkedAcceptanceCriteria": [
+        "AC-034"
+      ]
+    }
+  ],
+  "edgeCases": [
+    {
+      "id": "EC-001",
+      "description": "A request for a URL with no matching route.",
+      "expectedBehavior": "The 404 page renders with navigation, search, and recovery links, and the static host returns HTTP 404."
+    },
+    {
+      "id": "EC-002",
+      "description": "A nav.json entry points at a Markdown file that does not exist.",
+      "expectedBehavior": "The build and the docs check fail, naming the nav entry and the missing path."
+    },
+    {
+      "id": "EC-003",
+      "description": "A Markdown page exists but no navigation entry reaches it.",
+      "expectedBehavior": "The docs check fails and names the orphan file."
+    },
+    {
+      "id": "EC-004",
+      "description": "Markdown contains raw HTML such as a script element or an on* attribute.",
+      "expectedBehavior": "The markup is escaped and rendered as visible text; no script or handler reaches the page."
+    },
+    {
+      "id": "EC-005",
+      "description": "A deep link opens a page with a heading hash.",
+      "expectedBehavior": "After hydration the target heading is scrolled into view below the sticky header, once, without visible jumping."
+    },
+    {
+      "id": "EC-006",
+      "description": "A search query contains only punctuation, control characters, or thousands of characters.",
+      "expectedBehavior": "The query is trimmed and bounded; the dialog shows the no-results state and never renders query text as markup."
+    },
+    {
+      "id": "EC-007",
+      "description": "A code block line is wider than the content column.",
+      "expectedBehavior": "The block scrolls horizontally on its own without scrolling the page or shrinking the text."
+    },
+    {
+      "id": "EC-008",
+      "description": "A page has no h2 headings.",
+      "expectedBehavior": "The table of contents shows a short empty-state note instead of an empty panel."
+    },
+    {
+      "id": "EC-009",
+      "description": "The SSG build runs without network access on a clean machine.",
+      "expectedBehavior": "The build fails with a message naming the missing dependency; it never emits a partially populated site."
+    }
+  ],
+  "dependencies": [
+    {
+      "name": "dioxus",
+      "type": "library",
+      "notes": "0.7.x, features: router, fullstack for SSG; pinned in Cargo.toml. skill: dioxus"
+    },
+    {
+      "name": "dioxus-cli (dx)",
+      "type": "library",
+      "notes": "Build/serve tooling, installed in CI and pinned to the Dioxus version. skill: dioxus-cli"
+    },
+    {
+      "name": "pulldown-cmark",
+      "type": "library",
+      "notes": "Build-time Markdown to HTML; raw HTML escaped by policy."
+    },
+    {
+      "name": "syntect",
+      "type": "library",
+      "notes": "Build-time syntax highlighting, no client-side highlighter."
+    },
+    {
+      "name": "serde",
+      "type": "library",
+      "notes": "Nav manifest and generated content deserialisation."
+    },
+    {
+      "name": "serde_json",
+      "type": "library",
+      "notes": "Nav manifest, search index, and package.json version read."
+    },
+    {
+      "name": "walkdir",
+      "type": "library",
+      "notes": "Content discovery during the build."
+    },
+    {
+      "name": "web-sys",
+      "type": "library",
+      "notes": "localStorage for the theme choice and scrollIntoView for anchors."
+    },
+    {
+      "name": "GitHub Pages",
+      "type": "external",
+      "notes": "Static host via Actions deploy-pages; HTTPS enforced."
+    },
+    {
+      "name": "docs/*.md (existing)",
+      "type": "internal",
+      "notes": "Reused as canonical page sources, no copies."
+    },
+    {
+      "name": "logo.png (existing)",
+      "type": "internal",
+      "notes": "Site mark, bundled with asset!."
+    }
+  ],
+  "risks": [
+    {
+      "id": "RISK-001",
+      "description": "Dioxus 0.7 APIs move between releases.",
+      "mitigation": "Pin exact versions, isolate router and SSG usage in T2.1, upgrade deliberately."
+    },
+    {
+      "id": "RISK-002",
+      "description": "The WASM payload grows past the budget.",
+      "mitigation": "Build-time rendering so content works before hydration; trim features and enforce the payload budget in T5.4."
+    },
+    {
+      "id": "RISK-003",
+      "description": "A second toolchain slows CI.",
+      "mitigation": "Cache cargo and dx, and run the docs job only when docs paths change."
+    },
+    {
+      "id": "RISK-004",
+      "description": "Prerendered HTML disagrees with the hydrated DOM.",
+      "mitigation": "One content pipeline and no runtime data fetching."
+    },
+    {
+      "id": "RISK-005",
+      "description": "README, docs/*.md, and the site drift apart.",
+      "mitigation": "Extend docs:check to compare nav, files, CLI commands, and manifest commands; fail CI."
+    },
+    {
+      "id": "RISK-006",
+      "description": "Third-party fonts add licence, privacy, and layout risk.",
+      "mitigation": "System font stack only; no external font or CDN requests."
+    }
+  ]
+}

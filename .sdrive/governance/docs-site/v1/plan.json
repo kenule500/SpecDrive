@@ -1,0 +1,423 @@
+{
+  "feature": "docs-site",
+  "version": 1,
+  "architecture": {
+    "approach": "A static, pre-rendered documentation site built with Dioxus 0.7 and its first-party router, living in docs-site/ next to the Node CLI. A build-time Rust pipeline reads the navigation manifest, loads Markdown from docs/ (canonical repository docs) and docs-site/content/ (new guides), and emits one HTML document per route plus a JSON search index, a sitemap, and a generated Rust content module. The app hydrates on the client for search, theme switching, the mobile drawer, copy buttons, and scroll-spy. Nothing is fetched at runtime and no server is required.",
+    "components": [
+      {
+        "name": "docs-site crate and toolchain",
+        "action": "create",
+        "description": "Cargo manifest with dioxus 0.7 (router, fullstack), rust-toolchain.toml, Dioxus.toml, committed Cargo.lock."
+      },
+      {
+        "name": "docs-site/src/main.rs",
+        "action": "create",
+        "description": "App root: Router, Routable enum, layout Outlet, ServeConfig with incremental rendering, and the static_routes server function used by SSG."
+      },
+      {
+        "name": "docs-site/src/routes",
+        "action": "create",
+        "description": "Home, docs page (/docs/:section/:slug), and catch-all 404 route components."
+      },
+      {
+        "name": "docs-site/src/components",
+        "action": "create",
+        "description": "Sidebar, drawer toggle, TOC, breadcrumbs, prev/next, code block with copy, search dialog, theme toggle, layout shell."
+      },
+      {
+        "name": "docs-site/src/search.rs",
+        "action": "create",
+        "description": "Search document model, ranking, query normalisation and length cap, and the modal state machine."
+      },
+      {
+        "name": "docs-site/src/theme.rs",
+        "action": "create",
+        "description": "Theme resolution, localStorage persistence, and the external pre-hydration boot script."
+      },
+      {
+        "name": "docs-site/build.rs",
+        "action": "create",
+        "description": "Markdown pipeline: nav walk, frontmatter, pulldown-cmark render, slug and TOC generation, syntect highlighting, search documents, sitemap, generated content module."
+      },
+      {
+        "name": "docs-site/nav.json",
+        "action": "create",
+        "description": "Single navigation manifest: sections, order, titles, descriptions, source paths, and slugs."
+      },
+      {
+        "name": "docs-site/content",
+        "action": "create",
+        "description": "New guide pages that do not exist in docs/ (quickstart walkthrough, troubleshooting, FAQ, landing copy)."
+      },
+      {
+        "name": "docs-site/assets",
+        "action": "create",
+        "description": "Design tokens, prose and component CSS, logo asset, and the theme boot script; system font stack only."
+      },
+      {
+        "name": "docs/*.md (existing)",
+        "action": "reuse",
+        "description": "Canonical sources for quickstart, commands, agents, schemas, tool adapters, comparison, releasing, and development notes; referenced by path, never copied."
+      },
+      {
+        "name": "README.md (existing)",
+        "action": "reuse",
+        "description": "Source for the overview, pipeline, directory structure, and lifecycle pages."
+      },
+      {
+        "name": "logo.png (existing)",
+        "action": "reuse",
+        "description": "Bundled through the asset! macro for the header and landing page."
+      },
+      {
+        "name": "dashboard theme tokens (existing)",
+        "action": "reuse",
+        "description": "Colour and spacing conventions from the dashboard's token set so both surfaces read as one product."
+      },
+      {
+        "name": "scripts/check-docs.js",
+        "action": "modify",
+        "description": "Extend the drift check to cover nav targets, orphan Markdown, CLI commands, and manifest slash commands."
+      },
+      {
+        "name": ".github/workflows/docs-site.yml",
+        "action": "create",
+        "description": "Build, drift check, accessibility and payload budget checks, Pages artifact upload and deployment."
+      }
+    ],
+    "referencedRequirementIds": [
+      "FR-001",
+      "FR-002",
+      "FR-003",
+      "FR-004",
+      "FR-005",
+      "FR-006",
+      "FR-007",
+      "FR-008",
+      "FR-009",
+      "FR-010",
+      "FR-011",
+      "FR-012",
+      "FR-013",
+      "FR-014",
+      "FR-015",
+      "FR-016",
+      "FR-017",
+      "FR-018",
+      "FR-019",
+      "NFR-001",
+      "NFR-002",
+      "NFR-003",
+      "NFR-004",
+      "NFR-005",
+      "NFR-006",
+      "NFR-007",
+      "NFR-008",
+      "NFR-009",
+      "NFR-010",
+      "NFR-011"
+    ]
+  },
+  "dataModel": {
+    "entities": [
+      {
+        "name": "DocPage",
+        "action": "create",
+        "fields": [
+          {
+            "name": "slug",
+            "type": "string",
+            "action": "add"
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "action": "add"
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "action": "add"
+          },
+          {
+            "name": "section",
+            "type": "string",
+            "action": "add"
+          },
+          {
+            "name": "sourcePath",
+            "type": "string",
+            "action": "add"
+          },
+          {
+            "name": "bodyHtml",
+            "type": "string",
+            "action": "add"
+          },
+          {
+            "name": "headings",
+            "type": "TocEntry[]",
+            "action": "add"
+          },
+          {
+            "name": "order",
+            "type": "number",
+            "action": "add"
+          }
+        ]
+      },
+      {
+        "name": "TocEntry",
+        "action": "create",
+        "fields": [
+          {
+            "name": "anchor",
+            "type": "string",
+            "action": "add"
+          },
+          {
+            "name": "text",
+            "type": "string",
+            "action": "add"
+          },
+          {
+            "name": "level",
+            "type": "number",
+            "action": "add"
+          }
+        ]
+      },
+      {
+        "name": "NavSection",
+        "action": "create",
+        "fields": [
+          {
+            "name": "id",
+            "type": "string",
+            "action": "add"
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "action": "add"
+          },
+          {
+            "name": "order",
+            "type": "number",
+            "action": "add"
+          },
+          {
+            "name": "items",
+            "type": "NavItem[]",
+            "action": "add"
+          }
+        ]
+      },
+      {
+        "name": "NavItem",
+        "action": "create",
+        "fields": [
+          {
+            "name": "title",
+            "type": "string",
+            "action": "add"
+          },
+          {
+            "name": "slug",
+            "type": "string",
+            "action": "add"
+          },
+          {
+            "name": "source",
+            "type": "string",
+            "action": "add"
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "action": "add"
+          }
+        ]
+      },
+      {
+        "name": "SearchDoc",
+        "action": "create",
+        "fields": [
+          {
+            "name": "slug",
+            "type": "string",
+            "action": "add"
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "action": "add"
+          },
+          {
+            "name": "section",
+            "type": "string",
+            "action": "add"
+          },
+          {
+            "name": "body",
+            "type": "string",
+            "action": "add"
+          },
+          {
+            "name": "headings",
+            "type": "string[]",
+            "action": "add"
+          }
+        ]
+      },
+      {
+        "name": "SiteMeta",
+        "action": "create",
+        "fields": [
+          {
+            "name": "docsVersion",
+            "type": "string",
+            "action": "add"
+          },
+          {
+            "name": "generatedAt",
+            "type": "string",
+            "action": "add"
+          },
+          {
+            "name": "basePath",
+            "type": "string",
+            "action": "add"
+          }
+        ]
+      }
+    ],
+    "flowDescription": "Build time: nav.json -> resolve sources -> parse frontmatter and Markdown -> escape raw HTML -> pulldown-cmark HTML -> heading slugs and TOC -> syntect highlighting -> page records, search documents, sitemap -> generated Rust module and static HTML routes. Runtime: initial HTML is served and hydrated; the client resolves the theme from localStorage before paint, wires search, copy, drawer, and scroll-spy, and never fetches content."
+  },
+  "securityConsiderations": [
+    {
+      "requirementId": "NFR-004",
+      "description": "The renderer escapes raw HTML and event attributes before emitting page HTML; no content is trusted."
+    },
+    {
+      "requirementId": "NFR-009",
+      "description": "Every page head carries a meta Content-Security-Policy (default-src 'self'; script-src 'self'; frame-ancestors 'none') plus referrer no-referrer, since the static host cannot set headers."
+    },
+    {
+      "requirementId": "NFR-010",
+      "description": "Route slugs are validated against nav.json at build time and at request time; the search query is trimmed to 64 characters and rendered as text only."
+    },
+    {
+      "requirementId": "NFR-011",
+      "description": "Canonical URLs, sitemap entries, and asset URLs are HTTPS-only; no external font or script request exists."
+    }
+  ],
+  "performanceConsiderations": [
+    {
+      "requirementId": "NFR-001",
+      "strategy": "Pre-render so content paints before WASM loads; cap the payload at 900 kB compressed; system fonts; no client-side highlighter or Markdown parser."
+    },
+    {
+      "requirementId": "NFR-002",
+      "strategy": "Index titles, headings, and trimmed body text at build time; cap the compressed index at 300 kB and rank in memory with a linear scan over normalised tokens."
+    },
+    {
+      "requirementId": "NFR-006",
+      "strategy": "Cache cargo and dx in CI, build pages in a single pass, and fail the job when the docs build exceeds three minutes."
+    }
+  ],
+  "dependencies": [
+    {
+      "name": "dioxus",
+      "type": "library",
+      "action": "add",
+      "notes": "0.7.x, features: router, fullstack for SSG; pinned in Cargo.toml. skill: dioxus"
+    },
+    {
+      "name": "dioxus-cli (dx)",
+      "type": "library",
+      "action": "add",
+      "notes": "Build/serve tooling, installed in CI and pinned to the Dioxus version. skill: dioxus-cli"
+    },
+    {
+      "name": "pulldown-cmark",
+      "type": "library",
+      "action": "add",
+      "notes": "Build-time Markdown to HTML; raw HTML escaped by policy."
+    },
+    {
+      "name": "syntect",
+      "type": "library",
+      "action": "add",
+      "notes": "Build-time syntax highlighting, no client-side highlighter."
+    },
+    {
+      "name": "serde",
+      "type": "library",
+      "action": "add",
+      "notes": "Nav manifest and generated content deserialisation."
+    },
+    {
+      "name": "serde_json",
+      "type": "library",
+      "action": "add",
+      "notes": "Nav manifest, search index, and package.json version read."
+    },
+    {
+      "name": "walkdir",
+      "type": "library",
+      "action": "add",
+      "notes": "Content discovery during the build."
+    },
+    {
+      "name": "web-sys",
+      "type": "library",
+      "action": "add",
+      "notes": "localStorage for the theme choice and scrollIntoView for anchors."
+    },
+    {
+      "name": "GitHub Pages",
+      "type": "external",
+      "action": "add",
+      "notes": "Static host via Actions deploy-pages; HTTPS enforced."
+    },
+    {
+      "name": "docs/*.md (existing)",
+      "type": "internal",
+      "action": "no_change",
+      "notes": "Reused as canonical page sources, no copies."
+    },
+    {
+      "name": "logo.png (existing)",
+      "type": "internal",
+      "action": "no_change",
+      "notes": "Site mark, bundled with asset!."
+    }
+  ],
+  "risks": [
+    {
+      "description": "Dioxus 0.7 APIs move between releases.",
+      "mitigation": "Pin exact versions, isolate router and SSG usage in T2.1, upgrade deliberately."
+    },
+    {
+      "description": "The WASM payload grows past the budget.",
+      "mitigation": "Build-time rendering so content works before hydration; trim features and enforce the payload budget in T5.4."
+    },
+    {
+      "description": "A second toolchain slows CI.",
+      "mitigation": "Cache cargo and dx, and run the docs job only when docs paths change."
+    },
+    {
+      "description": "Prerendered HTML disagrees with the hydrated DOM.",
+      "mitigation": "One content pipeline and no runtime data fetching."
+    },
+    {
+      "description": "README, docs/*.md, and the site drift apart.",
+      "mitigation": "Extend docs:check to compare nav, files, CLI commands, and manifest commands; fail CI."
+    },
+    {
+      "description": "Third-party fonts add licence, privacy, and layout risk.",
+      "mitigation": "System font stack only; no external font or CDN requests."
+    }
+  ]
+}
