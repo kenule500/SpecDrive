@@ -9,10 +9,10 @@
         {
           "id": "v1",
           "phase": "backlog",
-          "currentStep": "specification",
+          "currentStep": "implementation",
           "gates": {
             "specification": "approved",
-            "planning": "pending",
+            "planning": "approved",
             "implementation": "pending",
             "review": "pending"
           },
@@ -40,6 +40,19 @@
               "actor": "kenule500",
               "previousValue": "pending",
               "timestamp": "2026-12-01T10:12:51.725Z"
+            },
+            {
+              "event": "planning_approved",
+              "by": "kenule500",
+              "actor": "kenule500",
+              "previousValue": "pending",
+              "timestamp": "2026-12-01T10:16:24.343Z"
+            },
+            {
+              "event": "implementation_started",
+              "by": "agent",
+              "timestamp": "2026-12-01T12:46:32.164Z",
+              "note": "Scaffolded ../SpecDrive-docs (commit 5e2933d) and rendered 8 documentation routes with dx build --ssg."
             }
           ]
         }
