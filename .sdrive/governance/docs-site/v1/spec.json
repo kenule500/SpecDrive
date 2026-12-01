@@ -4,10 +4,11 @@
   "version": 1,
   "overview": {
     "problemStatement": "SpecDrive ships 65 kB of command reference, agent instructions, and schema notes as raw repository Markdown, and the published surface is a GitHub README. A developer cannot browse it, cannot search it, and cannot follow a single end-to-end path from install to archive without stitching six files together. Every neighbouring spec-driven tool presents a browsable docs site; SpecDrive does not.",
-    "proposedSolution": "Build a static documentation site with Dioxus 0.7, pre-rendered to HTML and hydrated in the browser. Content stays in the repository's Markdown, addressed by one navigation manifest and rendered by a build-time pipeline that also produces the per-page table of contents, the search index, highlighted code, and per-page metadata. The reading experience follows the TanStack docs pattern: persistent section sidebar, centre prose column, in-page table of contents, previous/next footer, Ctrl/Cmd+K search, light/dark themes, and a 404 that helps.",
+    "proposedSolution": "Build a static documentation site with Dioxus 0.7, pre-rendered to HTML and hydrated in the browser. Content stays in the package repository's Markdown, pulled into the site build from a pinned SpecDrive checkout and addressed by one navigation manifest and rendered by a build-time pipeline that also produces the per-page table of contents, the search index, highlighted code, and per-page metadata. The reading experience follows the TanStack docs pattern: persistent section sidebar, centre prose column, in-page table of contents, previous/next footer, Ctrl/Cmd+K search, light/dark themes, and a 404 that helps.",
     "targetAudience": "Developers adopting SpecDrive, agent and workflow authors extending its slash commands, and maintainers publishing usage documentation.",
     "assumptions": [
-      "The site lives in docs-site/ and is not part of the npm package (CON-107).",
+      "The site lives in its own repository at ../SpecDrive-docs (github.com/kenule500/specdrive-docs), so the specdrive-cli package stays JavaScript-only (CON-107).",
+      "The build reads docs/*.md, README.md, commands/manifest.json, src/index.js, package.json, and logo.png from a SpecDrive checkout resolved through SDRIVE_SRC (default ../SpecDrive).",
       "Dioxus 0.7.x is the target and dx is available in CI.",
       "GitHub Pages is the host; there is no application server at runtime.",
       "Documentation is English-only in v1.",
@@ -141,15 +142,15 @@
       "acceptanceCriteria": [
         {
           "id": "AC-016",
-          "text": "Given a Markdown file under docs/ or docs-site/content/ that is listed in docs-site/nav.json, when the site builds, then the page appears at its slug with no Rust change."
+          "text": "Given a Markdown file under content/ or docs/ of the SpecDrive checkout that is listed in nav.json, when the site builds, then the page appears at its slug with no Rust change."
         },
         {
           "id": "AC-017",
-          "text": "Given a navigation entry whose source file is missing, or a Markdown page that is not reachable from the navigation, when the docs check runs, then it fails naming the entry or the orphan file."
+          "text": "Given a navigation entry whose source file is missing, or a Markdown page that is not reachable from the navigation, when the site builds, then it fails naming the entry or the orphan file."
         },
         {
           "id": "AC-023",
-          "text": "Given docs/quickstart.md is edited in the repository, when the site is built, then the published quickstart reflects the edit and no second copy of that text exists under docs-site/."
+          "text": "Given docs/quickstart.md is edited in the SpecDrive repository, when the site is rebuilt, then the published quickstart reflects the edit and no second copy of that text exists in the docs repository."
         }
       ]
     },
@@ -183,7 +184,7 @@
       "acceptanceCriteria": [
         {
           "id": "AC-021",
-          "text": "Given a merge to main, when the docs workflow runs, then it installs the pinned Rust toolchain and dx, builds the static site, fails on documentation drift, and deploys the built directory to GitHub Pages."
+          "text": "Given a merge to main in the docs repository, when the docs workflow runs, then it checks out SpecDrive at the pinned ref, installs the pinned Rust toolchain and dx, builds the static site, fails on documentation drift, and deploys the built directory to GitHub Pages."
         },
         {
           "id": "AC-022",
@@ -248,12 +249,25 @@
           "text": "Given a nested page, when it renders, then breadcrumbs show Docs > Section > Page and the header shows the documentation version read from package.json at build time."
         }
       ]
+    },
+    {
+      "id": "US-011",
+      "title": "Keep the site out of the published package",
+      "role": "a package maintainer",
+      "want": "the documentation site in its own repository",
+      "benefit": "npm publish ships only CLI code and this repository stays a JavaScript project",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-035",
+          "text": "Given the specdrive-cli repository, when I inspect it, then it contains no site source, Rust toolchain, or docs build step, the published package contains only CLI files, and its README links to the published site."
+        }
+      ]
     }
   ],
   "functionalRequirements": [
     {
       "id": "FR-001",
-      "text": "The documentation site MUST be a Dioxus 0.7 application in docs-site/ using the first-party router, and MUST pre-render every page to static HTML that hydrates on the client.",
+      "text": "The documentation site MUST be a Dioxus 0.7 application at the root of its own repository (specdrive-docs) using the first-party router, and MUST pre-render every page to static HTML that hydrates on the client.",
       "linkedAcceptanceCriteria": [
         "AC-001",
         "AC-022"
@@ -261,7 +275,7 @@
     },
     {
       "id": "FR-002",
-      "text": "The site MUST build pages from Markdown sources listed in docs-site/nav.json, with no page content hard-coded in Rust components.",
+      "text": "The site MUST build pages from Markdown sources listed in nav.json at the docs repository root, with no page content hard-coded in Rust components.",
       "linkedAcceptanceCriteria": [
         "AC-016",
         "AC-017"
@@ -368,14 +382,14 @@
     },
     {
       "id": "FR-016",
-      "text": "The site MUST render the existing docs/*.md files as canonical sources rather than maintaining a second copy of the same text.",
+      "text": "The site MUST read docs/*.md and README.md from a SpecDrive checkout resolved at build time rather than copying that text into the docs repository.",
       "linkedAcceptanceCriteria": [
         "AC-023"
       ]
     },
     {
       "id": "FR-017",
-      "text": "The documentation check MUST fail when a CLI command, slash command, navigation entry, or Markdown source is missing from the site, and when a nav entry points at a missing file.",
+      "text": "The site build MUST fail when a CLI command, slash command, navigation entry, or Markdown source is missing from the site, when a nav entry points at a missing file, or when the SpecDrive checkout lacks an expected input.",
       "linkedAcceptanceCriteria": [
         "AC-007",
         "AC-017"
@@ -393,6 +407,13 @@
       "text": "The Markdown pipeline MUST escape raw HTML by default and MUST NOT emit executable script or event-handler attributes from content.",
       "linkedAcceptanceCriteria": [
         "AC-025"
+      ]
+    },
+    {
+      "id": "FR-020",
+      "text": "The documentation site MUST live in its own repository and MUST NOT be built, published, or required by the specdrive-cli package.",
+      "linkedAcceptanceCriteria": [
+        "AC-035"
       ]
     }
   ],
@@ -485,12 +506,12 @@
     {
       "id": "EC-002",
       "description": "A nav.json entry points at a Markdown file that does not exist.",
-      "expectedBehavior": "The build and the docs check fail, naming the nav entry and the missing path."
+      "expectedBehavior": "The build fails, naming the nav entry and the missing path."
     },
     {
       "id": "EC-003",
       "description": "A Markdown page exists but no navigation entry reaches it.",
-      "expectedBehavior": "The docs check fails and names the orphan file."
+      "expectedBehavior": "The build fails and names the orphan file."
     },
     {
       "id": "EC-004",
@@ -521,6 +542,11 @@
       "id": "EC-009",
       "description": "The SSG build runs without network access on a clean machine.",
       "expectedBehavior": "The build fails with a message naming the missing dependency; it never emits a partially populated site."
+    },
+    {
+      "id": "EC-010",
+      "description": "The SpecDrive reference checkout is missing, incomplete, or behind the expected layout.",
+      "expectedBehavior": "The build fails, names SDRIVE_SRC and the missing input, prints the resolved commit, and never falls back to copied text."
     }
   ],
   "dependencies": [
@@ -570,14 +596,14 @@
       "notes": "Static host via Actions deploy-pages; HTTPS enforced."
     },
     {
-      "name": "docs/*.md (existing)",
+      "name": "SpecDrive reference checkout",
       "type": "internal",
-      "notes": "Reused as canonical page sources, no copies."
+      "notes": "docs/*.md, README.md, commands/manifest.json, src/index.js, package.json, and logo.png read at build time; SDRIVE_SRC selects the checkout (default ../SpecDrive)."
     },
     {
       "name": "logo.png (existing)",
       "type": "internal",
-      "notes": "Site mark, bundled with asset!."
+      "notes": "Copied once into the docs repository as a brand asset; page text is never copied."
     }
   ],
   "risks": [
@@ -604,12 +630,17 @@
     {
       "id": "RISK-005",
       "description": "README, docs/*.md, and the site drift apart.",
-      "mitigation": "Extend docs:check to compare nav, files, CLI commands, and manifest commands; fail CI."
+      "mitigation": "The site build compares nav targets, orphan files, CLI commands, and manifest commands; the package repo's docs check stays unchanged."
     },
     {
       "id": "RISK-006",
       "description": "Third-party fonts add licence, privacy, and layout risk.",
       "mitigation": "System font stack only; no external font or CDN requests."
+    },
+    {
+      "id": "RISK-007",
+      "description": "The docs build breaks when the package repository moves files.",
+      "mitigation": "One expected-input list, fail fast naming the missing input and the resolved commit, and print the SHA in the footer and the deploy log."
     }
   ]
 }

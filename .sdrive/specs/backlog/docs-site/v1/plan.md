@@ -2,18 +2,18 @@
 
 ## 1. Architecture and stack
 
-A static, pre-rendered documentation site built with Dioxus 0.7 and its first-party router, living in docs-site/ next to the Node CLI. A build-time Rust pipeline reads the navigation manifest, loads Markdown from docs/ (canonical repository docs) and docs-site/content/ (new guides), and emits one HTML document per route plus a JSON search index, a sitemap, and a generated Rust content module. The app hydrates on the client for search, theme switching, the mobile drawer, copy buttons, and scroll-spy. Nothing is fetched at runtime and no server is required.
+A static, pre-rendered documentation site built with Dioxus 0.7 and its first-party router, living in its own repository (../SpecDrive-docs) beside the Node CLI package. A build-time Rust pipeline reads the navigation manifest, pulls Markdown from content/ (pages written here) and docs/ (the package repository's canonical docs) through a resolved SpecDrive checkout, and emits one HTML document per route plus a JSON search index, a sitemap, and a generated Rust content module. The app hydrates on the client for search, theme switching, the mobile drawer, copy buttons, and scroll-spy. Nothing is fetched at runtime and no server is required.
 
 ```text
-docs-site/
+specdrive-docs/                  # standalone repository, no npm package
 ├── Cargo.toml            # dioxus 0.7 (router, fullstack), pulldown-cmark, syntect, serde, walkdir
-├── Dioxus.toml           # app name SpecDrive Docs, out_dir dist, base path /SpecDrive
+├── Dioxus.toml           # app name SpecDrive Docs, out_dir dist
 ├── rust-toolchain.toml   # pinned stable toolchain
 ├── Cargo.lock
-├── build.rs              # Markdown -> HTML, TOC, search index, sitemap, generated module
-├── nav.json              # sections -> pages -> sources
+├── build.rs              # reference checkout -> Markdown -> HTML, TOC, search, coverage
+├── nav.json              # sections -> pages -> sources (content/ or checkout docs/)
 ├── assets/               # tokens.css, prose.css, app.css, theme-boot.js, logo.png
-├── content/              # new guides (quickstart, troubleshooting, FAQ)
+├── content/              # pages written here (quickstart walkthrough, FAQ)
 └── src/
     ├── main.rs           # Router, routes, ServeConfig SSG
     ├── components/       # shell, sidebar, toc, search, code, breadcrumbs
@@ -21,7 +21,9 @@ docs-site/
     └── theme.rs          # theme resolution and persistence
 ```
 
-Anti-redundancy: the existing `docs/*.md`, `README.md`, and `logo.png` are reused in place, and `scripts/check-docs.js` is extended rather than duplicated. Nothing in `docs-site/` re-implements the CLI or copies page text.
+The build input is the SpecDrive checkout at `SDRIVE_SRC` (default `../SpecDrive`); CI checks it out beside the site.
+
+Anti-redundancy: `docs/*.md`, `README.md`, the command list, and the slash-command manifest are read from the SpecDrive checkout, never copied into this repository. `scripts/check-docs.js` in the package repo stays unchanged; the site build enforces page coverage instead. Page text has exactly one home.
 
 ## 2. App shell and routing
 
@@ -37,14 +39,16 @@ Routes: `/` (landing), `/docs/:section/:slug` (page), and a catch-all 404 emitte
 
 `build.rs` is the only place that turns Markdown into site content:
 
-1. Read `nav.json`; reject duplicate slugs, unknown sections, and entries whose source is missing (AC-017).
-2. Read each source; optional frontmatter (`title`, `description`, `order`) overrides nav metadata.
-3. Render with `pulldown-cmark`, escaping raw HTML and `on*` attributes (FR-019).
-4. Derive heading slugs and the per-page TOC, including duplicate-heading suffixes.
-5. Highlight fenced code with `syntect`, falling back to escaped plain text for unknown languages (FR-009).
-6. Emit page records, the search documents, `sitemap.xml`, and a generated `content()` module consumed by the app.
+1. Resolve the SpecDrive checkout from `SDRIVE_SRC` (default `../SpecDrive`), verify every expected input exists, and record its commit SHA and package version (AC-031, EC-010).
+2. Read `nav.json`; reject duplicate slugs, unknown sections, and entries whose source is missing (AC-017).
+3. Read each source from `content/` or the checkout; optional frontmatter overrides nav metadata.
+4. Render with `pulldown-cmark`, escaping raw HTML and `on*` attributes (FR-019).
+5. Derive heading slugs and the per-page TOC, including duplicate-heading suffixes.
+6. Highlight fenced code with `syntect`, falling back to escaped plain text for unknown languages (FR-009).
+7. Enforce coverage: every CLI command parsed from the checkout's `src/index.js` and every command in `commands/manifest.json` has a page (FR-017, AC-007).
+8. Emit page records, the search documents, `sitemap.xml`, and a generated `content()` module consumed by the app.
 
-Failures are hard errors with file and line, so CI never publishes a partially built site (EC-002, EC-003, EC-009).
+Failures are hard errors with the file and the input that could not be resolved, so CI never publishes a partially built site (EC-002, EC-003, EC-009, EC-010).
 
 ## 4. Rendering and code blocks
 
@@ -59,7 +63,7 @@ Server-rendered HTML is the source of truth: no client-side Markdown parser ship
 
 ## 6. Content authoring
 
-New pages are Markdown under `docs-site/content/`; existing repository docs are referenced directly from `docs/`. The plan's page inventory:
+New pages are Markdown under `content/`; pages from the package repository are read through the checkout, not copied. The plan's page inventory:
 
 | Section | Pages | Source |
 |---------|-------|--------|
@@ -83,28 +87,29 @@ Accessibility is treated as a gate: landmarks, skip link, focus order, dialog se
 
 ## 8. Delivery and CI
 
-One workflow builds the site and deploys it: pinned Rust + `dx`, cargo and `dx` caches, `npm run docs:check`, the SSG build, a payload-budget check, then `upload-pages-artifact` and `deploy-pages` on `main` (FR-015, NFR-006).
+One workflow in the docs repository builds and deploys it: checkout both repositories (SpecDrive into `_reference/SpecDrive` at a pinned ref), pinned Rust + `dx`, cargo and `dx` caches, the SSG build, the coverage and payload-budget checks, then `upload-pages-artifact` and `deploy-pages` on `main` (FR-015, NFR-006).
 
 ## 9. Drift checks and single source
 
-`scripts/check-docs.js` grows three checks that mirror existing ones:
+The single-source rule is enforced by the site build, not by the package repository:
 
-- every nav entry resolves to an existing file;
-- every `docs/*.md` is referenced by the nav (no orphan documentation);
-- every CLI command from `src/index.js` and every manifest slash command has a reference page.
+- every nav entry resolves inside `content/` or the resolved checkout;
+- every Markdown file in `content/` and `docs/` is reachable from the nav (no orphans);
+- every CLI command from the checkout's `src/index.js` and every manifest slash command has a page.
 
-The check runs in the normal `npm run ci` path and again in the Pages workflow, so a missing page fails the build instead of shipping silently (FR-017).
+The build fails naming the missing item, so a page cannot silently disappear (FR-017). `scripts/check-docs.js` keeps its current job in the package repo and is not modified.
 
 ## 10. Data model and flow
 
-Build time: nav.json -> resolve sources -> parse frontmatter and Markdown -> escape raw HTML -> pulldown-cmark HTML -> heading slugs and TOC -> syntect highlighting -> page records, search documents, sitemap -> generated Rust module and static HTML routes. Runtime: initial HTML is served and hydrated; the client resolves the theme from localStorage before paint, wires search, copy, drawer, and scroll-spy, and never fetches content.
+Build time: resolve SDRIVE_SRC -> verify inputs -> nav.json -> resolve sources in content/ and the checkout -> parse frontmatter and Markdown -> escape raw HTML -> pulldown-cmark HTML -> heading slugs and TOC -> syntect highlighting -> page records, search documents, sitemap -> generated Rust module and static HTML routes. Runtime: initial HTML is served and hydrated; the client resolves the theme from localStorage before paint, wires search, copy, drawer, and scroll-spy, and never fetches content.
 
 - **DocPage** (create): slug:string, title:string, description:string, section:string, sourcePath:string, bodyHtml:string, headings:TocEntry[], order:number
 - **TocEntry** (create): anchor:string, text:string, level:number
 - **NavSection** (create): id:string, title:string, order:number, items:NavItem[]
 - **NavItem** (create): title:string, slug:string, source:string, description:string
 - **SearchDoc** (create): slug:string, title:string, section:string, body:string, headings:string[]
-- **SiteMeta** (create): docsVersion:string, generatedAt:string, basePath:string
+- **SiteMeta** (create): docsVersion:string, sourceCommit:string, generatedAt:string, basePath:string
+- **SourceCheckout** (create): resolvedPath:string, commit:string, packageVersion:string
 
 ## 11. Dependencies
 
@@ -119,8 +124,8 @@ Build time: nav.json -> resolve sources -> parse frontmatter and Markdown -> esc
 | `walkdir` | library | add | Content discovery during the build. |
 | `web-sys` | library | add | localStorage for the theme choice and scrollIntoView for anchors. |
 | `GitHub Pages` | external | add | Static host via Actions deploy-pages; HTTPS enforced. |
-| `docs/*.md (existing)` | internal | no_change | Reused as canonical page sources, no copies. |
-| `logo.png (existing)` | internal | no_change | Site mark, bundled with asset!. |
+| `SpecDrive reference checkout` | internal | add | docs/*.md, README.md, commands/manifest.json, src/index.js, package.json, logo.png read at build time; SDRIVE_SRC selects it. |
+| `logo.png (existing)` | internal | add | Copied once into the docs repository as a brand asset; page text is never copied. |
 
 ## 12. Risks and sequencing
 
@@ -128,7 +133,8 @@ Build time: nav.json -> resolve sources -> parse frontmatter and Markdown -> esc
 - **RISK-002**: The WASM payload grows past the budget. — Build-time rendering so content works before hydration; trim features and enforce the payload budget in T5.4.
 - **RISK-003**: A second toolchain slows CI. — Cache cargo and dx, and run the docs job only when docs paths change.
 - **RISK-004**: Prerendered HTML disagrees with the hydrated DOM. — One content pipeline and no runtime data fetching.
-- **RISK-005**: README, docs/*.md, and the site drift apart. — Extend docs:check to compare nav, files, CLI commands, and manifest commands; fail CI.
+- **RISK-005**: README, docs/*.md, and the site drift apart. — The site build compares nav targets, orphan files, CLI commands, and manifest commands; the package repo's docs check stays unchanged.
 - **RISK-006**: Third-party fonts add licence, privacy, and layout risk. — System font stack only; no external font or CDN requests.
+- **RISK-007**: The docs build breaks when the package repository moves files. — One expected-input list, fail fast naming the missing input and the resolved commit, and print the SHA in the footer and the deploy log.
 
-Phases: P1 content foundation, P2 app shell, P3 reading experience, P4 content authoring, P5 quality and delivery. Each phase ends with `sdrive verify docs-site` and `node .sdrive/scripts/validate-governance.js`.
+Phases: P1 content foundation, P2 app shell, P3 reading experience, P4 content authoring, P5 quality and delivery. Each phase ends with a green site build and, when the change also touches this repository, `node .sdrive/scripts/validate-governance.js`.

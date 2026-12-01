@@ -2,72 +2,67 @@
   "feature": "docs-site",
   "version": 1,
   "architecture": {
-    "approach": "A static, pre-rendered documentation site built with Dioxus 0.7 and its first-party router, living in docs-site/ next to the Node CLI. A build-time Rust pipeline reads the navigation manifest, loads Markdown from docs/ (canonical repository docs) and docs-site/content/ (new guides), and emits one HTML document per route plus a JSON search index, a sitemap, and a generated Rust content module. The app hydrates on the client for search, theme switching, the mobile drawer, copy buttons, and scroll-spy. Nothing is fetched at runtime and no server is required.",
+    "approach": "A static, pre-rendered documentation site built with Dioxus 0.7 and its first-party router, living in its own repository (../SpecDrive-docs) beside the Node CLI package. A build-time Rust pipeline reads the navigation manifest, pulls Markdown from content/ (pages written here) and docs/ (the package repository's canonical docs) through a resolved SpecDrive checkout, and emits one HTML document per route plus a JSON search index, a sitemap, and a generated Rust content module. The app hydrates on the client for search, theme switching, the mobile drawer, copy buttons, and scroll-spy. Nothing is fetched at runtime and no server is required.",
     "components": [
       {
-        "name": "docs-site crate and toolchain",
+        "name": "specdrive-docs repository",
         "action": "create",
-        "description": "Cargo manifest with dioxus 0.7 (router, fullstack), rust-toolchain.toml, Dioxus.toml, committed Cargo.lock."
+        "description": "Standalone git repository at ../SpecDrive-docs (github.com/kenule500/specdrive-docs): Cargo manifest, Dioxus.toml, rust-toolchain.toml, committed Cargo.lock, README, LICENSE. No package.json and no npm publish path."
       },
       {
-        "name": "docs-site/src/main.rs",
+        "name": "src/main.rs",
         "action": "create",
         "description": "App root: Router, Routable enum, layout Outlet, ServeConfig with incremental rendering, and the static_routes server function used by SSG."
       },
       {
-        "name": "docs-site/src/routes",
+        "name": "src/routes",
         "action": "create",
         "description": "Home, docs page (/docs/:section/:slug), and catch-all 404 route components."
       },
       {
-        "name": "docs-site/src/components",
+        "name": "src/components",
         "action": "create",
         "description": "Sidebar, drawer toggle, TOC, breadcrumbs, prev/next, code block with copy, search dialog, theme toggle, layout shell."
       },
       {
-        "name": "docs-site/src/search.rs",
+        "name": "src/search.rs",
         "action": "create",
         "description": "Search document model, ranking, query normalisation and length cap, and the modal state machine."
       },
       {
-        "name": "docs-site/src/theme.rs",
+        "name": "src/theme.rs",
         "action": "create",
         "description": "Theme resolution, localStorage persistence, and the external pre-hydration boot script."
       },
       {
-        "name": "docs-site/build.rs",
+        "name": "build.rs",
         "action": "create",
-        "description": "Markdown pipeline: nav walk, frontmatter, pulldown-cmark render, slug and TOC generation, syntect highlighting, search documents, sitemap, generated content module."
+        "description": "Reference checkout resolution, Markdown pipeline (nav walk, frontmatter, pulldown-cmark render, slugs and TOC, syntect highlighting), search documents, sitemap, page-coverage checks, generated content module."
       },
       {
-        "name": "docs-site/nav.json",
+        "name": "nav.json",
         "action": "create",
-        "description": "Single navigation manifest: sections, order, titles, descriptions, source paths, and slugs."
+        "description": "Single navigation manifest: sections, order, titles, descriptions, source paths (content/ or the SpecDrive checkout), and slugs."
       },
       {
-        "name": "docs-site/content",
+        "name": "content/",
         "action": "create",
-        "description": "New guide pages that do not exist in docs/ (quickstart walkthrough, troubleshooting, FAQ, landing copy)."
+        "description": "Pages written in the docs repository: quickstart walkthrough, troubleshooting, FAQ, landing copy."
       },
       {
-        "name": "docs-site/assets",
+        "name": "assets/",
         "action": "create",
-        "description": "Design tokens, prose and component CSS, logo asset, and the theme boot script; system font stack only."
+        "description": "Design tokens, prose and component CSS, logo copy, and the theme boot script; system font stack only."
       },
       {
-        "name": "docs/*.md (existing)",
+        "name": "SpecDrive reference checkout",
         "action": "reuse",
-        "description": "Canonical sources for quickstart, commands, agents, schemas, tool adapters, comparison, releasing, and development notes; referenced by path, never copied."
+        "description": "docs/*.md, README.md, commands/manifest.json, src/index.js, package.json, and logo.png read at build time from SDRIVE_SRC; never copied."
       },
       {
-        "name": "README.md (existing)",
+        "name": "scripts/check-docs.js (existing)",
         "action": "reuse",
-        "description": "Source for the overview, pipeline, directory structure, and lifecycle pages."
-      },
-      {
-        "name": "logo.png (existing)",
-        "action": "reuse",
-        "description": "Bundled through the asset! macro for the header and landing page."
+        "description": "Unchanged; the site build enforces page coverage instead of extending this checker."
       },
       {
         "name": "dashboard theme tokens (existing)",
@@ -75,14 +70,14 @@
         "description": "Colour and spacing conventions from the dashboard's token set so both surfaces read as one product."
       },
       {
-        "name": "scripts/check-docs.js",
+        "name": "README.md (existing)",
         "action": "modify",
-        "description": "Extend the drift check to cover nav targets, orphan Markdown, CLI commands, and manifest slash commands."
+        "description": "Gains the published site link and stays the package entry point."
       },
       {
-        "name": ".github/workflows/docs-site.yml",
+        "name": ".github/workflows/pages.yml",
         "action": "create",
-        "description": "Build, drift check, accessibility and payload budget checks, Pages artifact upload and deployment."
+        "description": "Checks out SpecDrive at the pinned ref, builds, runs coverage and payload-budget checks, uploads the Pages artifact, and deploys."
       }
     ],
     "referencedRequirementIds": [
@@ -105,6 +100,7 @@
       "FR-017",
       "FR-018",
       "FR-019",
+      "FR-020",
       "NFR-001",
       "NFR-002",
       "NFR-003",
@@ -290,9 +286,30 @@
             "action": "add"
           }
         ]
+      },
+      {
+        "name": "SourceCheckout",
+        "action": "create",
+        "fields": [
+          {
+            "name": "resolvedPath",
+            "type": "string",
+            "action": "add"
+          },
+          {
+            "name": "commit",
+            "type": "string",
+            "action": "add"
+          },
+          {
+            "name": "packageVersion",
+            "type": "string",
+            "action": "add"
+          }
+        ]
       }
     ],
-    "flowDescription": "Build time: nav.json -> resolve sources -> parse frontmatter and Markdown -> escape raw HTML -> pulldown-cmark HTML -> heading slugs and TOC -> syntect highlighting -> page records, search documents, sitemap -> generated Rust module and static HTML routes. Runtime: initial HTML is served and hydrated; the client resolves the theme from localStorage before paint, wires search, copy, drawer, and scroll-spy, and never fetches content."
+    "flowDescription": "Build time: resolve SDRIVE_SRC -> verify expected inputs -> read nav.json -> resolve sources in content/ and the checkout -> parse frontmatter and Markdown -> escape raw HTML -> pulldown-cmark HTML -> heading slugs and TOC -> syntect highlighting -> coverage check -> page records, search documents, sitemap -> generated Rust module and static HTML routes. Runtime: initial HTML is served and hydrated; the client resolves the theme from localStorage before paint, wires search, copy, drawer, and scroll-spy, and never fetches content."
   },
   "securityConsiderations": [
     {
@@ -382,16 +399,16 @@
       "notes": "Static host via Actions deploy-pages; HTTPS enforced."
     },
     {
-      "name": "docs/*.md (existing)",
-      "type": "internal",
-      "action": "no_change",
-      "notes": "Reused as canonical page sources, no copies."
-    },
-    {
       "name": "logo.png (existing)",
       "type": "internal",
-      "action": "no_change",
-      "notes": "Site mark, bundled with asset!."
+      "action": "add",
+      "notes": "Copied once into the docs repository as a brand asset; page text is never copied."
+    },
+    {
+      "name": "SpecDrive reference checkout",
+      "type": "internal",
+      "action": "add",
+      "notes": "docs/*.md, README.md, commands/manifest.json, src/index.js, package.json, and logo.png read at build time; SDRIVE_SRC selects it (default ../SpecDrive)."
     }
   ],
   "risks": [
@@ -413,11 +430,15 @@
     },
     {
       "description": "README, docs/*.md, and the site drift apart.",
-      "mitigation": "Extend docs:check to compare nav, files, CLI commands, and manifest commands; fail CI."
+      "mitigation": "The site build compares nav targets, orphan files, CLI commands, and manifest commands; the package repo's docs check stays unchanged."
     },
     {
       "description": "Third-party fonts add licence, privacy, and layout risk.",
       "mitigation": "System font stack only; no external font or CDN requests."
+    },
+    {
+      "description": "The docs build breaks when the package repository moves files.",
+      "mitigation": "One expected-input list, fail fast naming the missing input and the resolved commit, and print the SHA in the footer and the deploy log."
     }
   ]
 }

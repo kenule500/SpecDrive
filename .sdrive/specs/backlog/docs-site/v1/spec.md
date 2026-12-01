@@ -11,10 +11,11 @@ updated: 2026-11-30
 ## Overview
 
 - **Problem Statement**: SpecDrive ships 65 kB of command reference, agent instructions, and schema notes as raw repository Markdown, and the published surface is a GitHub README. A developer cannot browse it, cannot search it, and cannot follow a single end-to-end path from install to archive without stitching six files together. Every neighbouring spec-driven tool presents a browsable docs site; SpecDrive does not.
-- **Proposed Solution**: Build a static documentation site with Dioxus 0.7, pre-rendered to HTML and hydrated in the browser. Content stays in the repository's Markdown, addressed by one navigation manifest and rendered by a build-time pipeline that also produces the per-page table of contents, the search index, highlighted code, and per-page metadata. The reading experience follows the TanStack docs pattern: persistent section sidebar, centre prose column, in-page table of contents, previous/next footer, Ctrl/Cmd+K search, light/dark themes, and a 404 that helps.
+- **Proposed Solution**: Build a static documentation site with Dioxus 0.7, pre-rendered to HTML and hydrated in the browser. Content stays in the package repository's Markdown, pulled into the site build from a pinned SpecDrive checkout and addressed by one navigation manifest and rendered by a build-time pipeline that also produces the per-page table of contents, the search index, highlighted code, and per-page metadata. The reading experience follows the TanStack docs pattern: persistent section sidebar, centre prose column, in-page table of contents, previous/next footer, Ctrl/Cmd+K search, light/dark themes, and a 404 that helps.
 - **Target Audience**: Developers adopting SpecDrive, agent and workflow authors extending its slash commands, and maintainers publishing usage documentation.
 - **Assumptions**:
-  - The site lives in docs-site/ and is not part of the npm package (CON-107).
+  - The site lives in its own repository at ../SpecDrive-docs (github.com/kenule500/specdrive-docs), so the specdrive-cli package stays JavaScript-only (CON-107).
+  - The build reads docs/*.md, README.md, commands/manifest.json, src/index.js, package.json, and logo.png from a SpecDrive checkout resolved through SDRIVE_SRC (default ../SpecDrive).
   - Dioxus 0.7.x is the target and dx is available in CI.
   - GitHub Pages is the host; there is no application server at runtime.
   - Documentation is English-only in v1.
@@ -73,9 +74,9 @@ As a returning reader, I want instant client-side search with a keyboard shortcu
 As a maintainer, I want to add or edit documentation in Markdown plus one navigation manifest entry, so that content changes never require writing components.
 
 **Acceptance Criteria:**
-- AC-016: Given a Markdown file under docs/ or docs-site/content/ that is listed in docs-site/nav.json, when the site builds, then the page appears at its slug with no Rust change.
-- AC-017: Given a navigation entry whose source file is missing, or a Markdown page that is not reachable from the navigation, when the docs check runs, then it fails naming the entry or the orphan file.
-- AC-023: Given docs/quickstart.md is edited in the repository, when the site is built, then the published quickstart reflects the edit and no second copy of that text exists under docs-site/.
+- AC-016: Given a Markdown file under content/ or docs/ of the SpecDrive checkout that is listed in nav.json, when the site builds, then the page appears at its slug with no Rust change.
+- AC-017: Given a navigation entry whose source file is missing, or a Markdown page that is not reachable from the navigation, when the site builds, then it fails naming the entry or the orphan file.
+- AC-023: Given docs/quickstart.md is edited in the SpecDrive repository, when the site is rebuilt, then the published quickstart reflects the edit and no second copy of that text exists in the docs repository.
 
 ### US-007: Read on a phone, in dark mode, with a screen reader
 
@@ -91,7 +92,7 @@ As a mobile or assistive-technology user, I want a drawer navigation, a persiste
 As a maintainer, I want CI to build the static site and deploy it to GitHub Pages, so that docs publish on every merge without manual steps.
 
 **Acceptance Criteria:**
-- AC-021: Given a merge to main, when the docs workflow runs, then it installs the pinned Rust toolchain and dx, builds the static site, fails on documentation drift, and deploys the built directory to GitHub Pages.
+- AC-021: Given a merge to main in the docs repository, when the docs workflow runs, then it checks out SpecDrive at the pinned ref, installs the pinned Rust toolchain and dx, builds the static site, fails on documentation drift, and deploys the built directory to GitHub Pages.
 - AC-022: Given the built output, when a static host serves a page, then the response is prerendered HTML with a unique title, description, canonical URL, and Open Graph tags, and the build emits sitemap.xml and robots.txt.
 
 ### US-009: Trust the build with markup and credentials
@@ -116,11 +117,18 @@ As a reader on a slow connection or returning to a specific version, I want a li
 - AC-028: Given the search index, when it is built, then it is at most 300 kB compressed and a query completes in at most 16 ms on the reference machine.
 - AC-031: Given a nested page, when it renders, then breadcrumbs show Docs > Section > Page and the header shows the documentation version read from package.json at build time.
 
+### US-011: Keep the site out of the published package
+
+As a package maintainer, I want the documentation site in its own repository, so that `npm publish` ships only CLI code and this repository stays a JavaScript project.
+
+**Acceptance Criteria:**
+- AC-035: Given the specdrive-cli repository, when I inspect it, then it contains no site source, Rust toolchain, or docs build step, the published package contains only CLI files, and its README links to the published site.
+
 ## Requirements
 
 ### Functional Requirements
-- FR-001: The documentation site MUST be a Dioxus 0.7 application in docs-site/ using the first-party router, and MUST pre-render every page to static HTML that hydrates on the client. (AC-001, AC-022)
-- FR-002: The site MUST build pages from Markdown sources listed in docs-site/nav.json, with no page content hard-coded in Rust components. (AC-016, AC-017)
+- FR-001: The documentation site MUST be a Dioxus 0.7 application at the root of its own repository (specdrive-docs) using the first-party router, and MUST pre-render every page to static HTML that hydrates on the client. (AC-001, AC-022)
+- FR-002: The site MUST build pages from Markdown sources listed in nav.json at the docs repository root, with no page content hard-coded in Rust components. (AC-016, AC-017)
 - FR-003: The site MUST provide a three-pane layout with a persistent section sidebar, the page body, and a page table of contents, plus previous/next navigation in reading order. (AC-002, AC-003)
 - FR-004: The site root MUST serve a landing page with the product summary, install command, workflow pipeline, and entry links. (AC-004)
 - FR-005: The site MUST include an end-to-end quickstart covering install, init, constitution, propose, approval, apply, test, review, and archive, showing the state change after every step. (AC-005, AC-006)
@@ -134,10 +142,11 @@ As a reader on a slow connection or returning to a specific version, I want a li
 - FR-013: The site MUST emit per-page metadata (title, description, canonical, Open Graph) plus sitemap.xml and robots.txt. (AC-022)
 - FR-014: The site MUST serve a 404 page for unknown routes, with navigation, search, and recovery links. (AC-024)
 - FR-015: A GitHub Actions workflow MUST build and deploy the site to GitHub Pages on pushes to main. (AC-021)
-- FR-016: The site MUST render the existing docs/*.md files as canonical sources rather than maintaining a second copy of the same text. (AC-023)
-- FR-017: The documentation check MUST fail when a CLI command, slash command, navigation entry, or Markdown source is missing from the site, and when a nav entry points at a missing file. (AC-007, AC-017)
+- FR-016: The site MUST read docs/*.md and README.md from a SpecDrive checkout resolved at build time rather than copying that text into the docs repository. (AC-023)
+- FR-017: The site build MUST fail when a CLI command, slash command, navigation entry, or Markdown source is missing from the site, when a nav entry points at a missing file, or when the SpecDrive checkout lacks an expected input. (AC-007, AC-017)
 - FR-018: The site MUST show breadcrumbs and a documentation version badge derived from package.json at build time. (AC-031)
 - FR-019: The Markdown pipeline MUST escape raw HTML by default and MUST NOT emit executable script or event-handler attributes from content. (AC-025)
+- FR-020: The documentation site MUST live in its own repository and MUST NOT be built, published, or required by the specdrive-cli package. (AC-035)
 
 ### Non-Functional Requirements
 - NFR-001: On a mid-tier mobile device on a 4G profile, a representative page MUST reach LCP at most 2.5 s with CLS at most 0.1, and the initial compressed payload MUST stay at most 900 kB. (AC-027)
@@ -155,11 +164,11 @@ As a reader on a slow connection or returning to a specific version, I want a li
 ## UI/UX & Data Requirements
 
 - **Layout**: three panes on desktop — section sidebar (with active trail), prose column capped near 72ch, and a sticky in-page table of contents; single column with a drawer below 768 px.
-- **Navigation**: grouped sections from `docs-site/nav.json`; breadcrumbs and a docs version badge on every page; previous/next follows flattened navigation order.
+- **Navigation**: grouped sections from `nav.json`; breadcrumbs and a docs version badge on every page; previous/next follows flattened navigation order.
 - **Reading**: build-time syntax highlighting, per-block copy, horizontal scroll inside code blocks, callouts for cautions, tables with sticky headers on wide content.
 - **Search**: overlay dialog on Ctrl/Cmd+K with ranked results, breadcrumb, snippet, arrow/enter selection, and a no-results state.
 - **Theme**: light, dark, and system, persisted to localStorage and painted by an external boot script before hydration.
-- **Data**: page documents (source path, slug, title, description, body, headings); navigation manifest; generated search documents and index; documentation version read from `package.json`.
+- **Data**: page documents (source path, slug, title, description, body, headings); navigation manifest; generated search documents and index; documentation version and source commit read from the SpecDrive checkout.
 
 ## Security Baseline
 
@@ -174,20 +183,21 @@ Expands the CON-51x controls required for this feature. Controls marked NOT APPL
 | CON-515 | Input Validation | REQUIRED | Route slugs and the search query are user input. | Slugs are validated against the manifest; queries are trimmed, length-capped, and never rendered as markup (NFR-010, AC-033). |
 | CON-516 | XSS Protection | REQUIRED | Markdown content is rendered into HTML. | Raw HTML is escaped by the renderer; no event attributes survive (NFR-004, AC-025). |
 | CON-517 | CSRF Protection | NOT APPLICABLE | The site performs no state-changing request. | No forms, cookies, or mutation endpoints. |
-| CON-518 | Environment Security | REQUIRED | Deploy credentials must stay out of the repo. | Pages deployment uses workflow-scoped secrets; no secrets are committed. |
+| CON-518 | Environment Security | REQUIRED | The build reads a second repository and deploys with workflow credentials. | The reference checkout is a public, read-only clone; the Pages deployment uses workflow-scoped secrets and no secret is committed. |
 | CON-519 | HTTPS / HSTS | REQUIRED | The published site is public. | All assets and canonicals are HTTPS; Pages enforces HTTPS (NFR-011, AC-034). |
 
 ## Edge Cases & Error States
 
 - EC-001: A request for a URL with no matching route. → The 404 page renders with navigation, search, and recovery links, and the static host returns HTTP 404.
-- EC-002: A nav.json entry points at a Markdown file that does not exist. → The build and the docs check fail, naming the nav entry and the missing path.
-- EC-003: A Markdown page exists but no navigation entry reaches it. → The docs check fails and names the orphan file.
+- EC-002: A nav.json entry points at a Markdown file that does not exist. → The build fails, naming the nav entry and the missing path.
+- EC-003: A Markdown page exists but no navigation entry reaches it. → The build fails and names the orphan file.
 - EC-004: Markdown contains raw HTML such as a script element or an on* attribute. → The markup is escaped and rendered as visible text; no script or handler reaches the page.
 - EC-005: A deep link opens a page with a heading hash. → After hydration the target heading is scrolled into view below the sticky header, once, without visible jumping.
 - EC-006: A search query contains only punctuation, control characters, or thousands of characters. → The query is trimmed and bounded; the dialog shows the no-results state and never renders query text as markup.
 - EC-007: A code block line is wider than the content column. → The block scrolls horizontally on its own without scrolling the page or shrinking the text.
 - EC-008: A page has no h2 headings. → The table of contents shows a short empty-state note instead of an empty panel.
 - EC-009: The SSG build runs without network access on a clean machine. → The build fails with a message naming the missing dependency; it never emits a partially populated site.
+- EC-010: The SpecDrive reference checkout is missing, incomplete, or behind the expected layout. → The build fails, names SDRIVE_SRC and the missing input, prints the resolved commit, and never falls back to copied text.
 
 ## Detailed Usage Coverage
 
@@ -195,8 +205,8 @@ The site documents the tool as it actually ships, not a subset:
 
 - **Introduction and architecture**: what SpecDrive is, the lifecycle pipeline, what a governed feature looks like on disk, the directory structure.
 - **Getting started**: installation, update, `sdrive init`, `/sdrive:constitution`, then a single end-to-end quickstart from propose to archive with the expected output at every state change.
-- **Terminal reference**: one page per CLI command (47 commands registered in `src/index.js`), each with purpose, usage, options, exit codes, and an example, grouped as project, feature, gate, review, version, team, migration, adapter, config, MCP, and utility commands.
-- **Slash commands**: one page per manifest command (17 commands), each with its agent file, gates, validators, artifacts, and permissions.
+- **Terminal reference**: one page per CLI command (47 commands parsed from `src/index.js` in the reference checkout), each with purpose, usage, options, exit codes, and an example, grouped as project, feature, gate, review, version, team, migration, adapter, config, MCP, and utility commands.
+- **Slash commands**: one page per manifest command (17 commands parsed from `commands/manifest.json` in the reference checkout), each with its agent file, gates, validators, artifacts, and permissions.
 - **Core workflow**: propose, design, apply, test, review, secure, archive — with the gate a human must pass at each step and the artifact each step writes.
 - **Governance**: gates and approvals, traceability, JSON schemas, versions and archive, descoped work, test evidence, teams and permissions.
 - **Guides**: groups and waves, worktrees, batch mode, migrations from other frameworks, the MCP server and its tools, the dashboard, CI integration, and tool support.
@@ -223,13 +233,14 @@ The site documents the tool as it actually ships, not a subset:
 - `walkdir` (library): Content discovery during the build.
 - `web-sys` (library): localStorage for the theme choice and scrollIntoView for anchors.
 - `GitHub Pages` (external): Static host via Actions deploy-pages; HTTPS enforced.
-- `docs/*.md (existing)` (internal): Reused as canonical page sources, no copies.
-- `logo.png (existing)` (internal): Site mark, bundled with asset!.
+- `SpecDrive reference checkout` (internal): docs/*.md, README.md, commands/manifest.json, src/index.js, package.json, and logo.png read from a checked-out commit; SDRIVE_SRC selects it.
+- `logo.png (existing)` (internal): Copied once into the docs repository as a brand asset; page text is never copied.
 
 **Risks**
 - RISK-001: Dioxus 0.7 APIs move between releases. Mitigation: Pin exact versions, isolate router and SSG usage in T2.1, upgrade deliberately.
 - RISK-002: The WASM payload grows past the budget. Mitigation: Build-time rendering so content works before hydration; trim features and enforce the payload budget in T5.4.
 - RISK-003: A second toolchain slows CI. Mitigation: Cache cargo and dx, and run the docs job only when docs paths change.
 - RISK-004: Prerendered HTML disagrees with the hydrated DOM. Mitigation: One content pipeline and no runtime data fetching.
-- RISK-005: README, docs/*.md, and the site drift apart. Mitigation: Extend docs:check to compare nav, files, CLI commands, and manifest commands; fail CI.
+- RISK-005: README, docs/*.md, and the site drift apart. Mitigation: The site build compares nav targets, orphan files, CLI commands, and manifest commands; the package repo's docs check stays unchanged.
 - RISK-006: Third-party fonts add licence, privacy, and layout risk. Mitigation: System font stack only; no external font or CDN requests.
+- RISK-007: The docs build breaks when the package repository moves files. Mitigation: One expected-input list, fail fast naming the missing input and the resolved commit, and print the SHA in the footer and the deploy log.

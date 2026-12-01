@@ -1,32 +1,36 @@
 # Dioxus Documentation Site for SpecDrive — Execution Tasks
 
-> Production work only. Test authoring and execution belong to `/sdrive:test` (CON-613); every task below ends with `sdrive verify docs-site` and the governance validator.
+> Production work only. Test authoring and execution belong to `/sdrive:test` (CON-613); each phase ends with a green site build and, where this repository changes, the governance validator.
 
 ## P1: Content foundation and build pipeline
 
-- [ ] **T1.1** Scaffold the docs-site crate and pin the toolchain
-  Create docs-site/Cargo.toml with dioxus 0.7 (router, fullstack) and the build dependencies, add rust-toolchain.toml and Dioxus.toml (app name, out dir dist, base path), and commit Cargo.lock.
-  Requirements: NFR-001, NFR-008 · Acceptance: AC-030
+- [ ] **T1.1** Scaffold the standalone docs repository and pin the toolchain
+  Create ../SpecDrive-docs as its own git repository with Cargo.toml (dioxus 0.7 router and fullstack, build dependencies), Dioxus.toml, rust-toolchain.toml, a committed Cargo.lock, README, LICENSE, and .gitignore; no package.json and no npm publish path.
+  Requirements: FR-020, NFR-008 · Acceptance: AC-030, AC-035
 
 - [ ] **T1.2** Define the navigation manifest and loader
-  Add docs-site/nav.json (sections, order, titles, descriptions, source paths, slugs) and a typed loader that rejects duplicate slugs and unknown sections.
+  Add nav.json at the repository root (sections, order, titles, descriptions, source paths for content/ and the SpecDrive checkout, slugs) and a typed loader that rejects duplicate slugs and unknown sections.
   Requirements: FR-002, NFR-007 · Acceptance: AC-016
 
-- [ ] **T1.3** Build the Markdown pipeline
-  build.rs walks every nav source, parses optional frontmatter, renders Markdown with pulldown-cmark, derives heading slugs and each page's table of contents, writes the search documents, the sitemap, and a generated content module.
-  Requirements: FR-002, FR-003, FR-013, FR-017, NFR-007 · Acceptance: AC-002, AC-016, AC-017, AC-022
+- [ ] **T1.3** Resolve the SpecDrive reference checkout
+  Read SDRIVE_SRC (default ../SpecDrive), verify docs/, README.md, commands/manifest.json, src/index.js, package.json, and logo.png exist, record the commit and package version, and fail naming the resolved path and the missing input.
+  Requirements: FR-016, NFR-007 · Acceptance: AC-023, AC-031
 
-- [ ] **T1.4** Escape untrusted markup and emit the CSP
+- [ ] **T1.4** Build the Markdown pipeline
+  build.rs walks every nav source, parses optional frontmatter, renders Markdown with pulldown-cmark, derives heading slugs and each page's table of contents, writes the search documents, the sitemap, and a generated content module.
+  Requirements: FR-002, FR-003, FR-013, FR-016, FR-017, NFR-007 · Acceptance: AC-002, AC-016, AC-017, AC-022
+
+- [ ] **T1.5** Escape untrusted markup and emit the CSP
   Configure the renderer to escape raw HTML and event attributes, add the unknown-language plain-text fallback, and inject the Content-Security-Policy and no-referrer meta elements into every page head.
   Requirements: FR-019, NFR-004, NFR-009, NFR-010 · Acceptance: AC-010, AC-025, AC-032
 
-- [ ] **T1.5** Highlight code at build time
+- [ ] **T1.6** Highlight code at build time
   Run syntect over every fenced block and emit pre/code markup with token spans and a language class, keeping the client free of highlighting JavaScript.
   Requirements: FR-009, NFR-001 · Acceptance: AC-009
 
-- [ ] **T1.6** Extend the docs drift check
-  Teach scripts/check-docs.js to verify that nav entries resolve, every docs/*.md is reachable, and every CLI command and manifest slash command has a reference page.
-  Requirements: FR-006, FR-017, NFR-007 · Acceptance: AC-007, AC-017
+- [ ] **T1.7** Enforce page coverage in the build
+  Assert that every nav entry resolves, no Markdown page under content/ or docs/ is orphaned, and every CLI command and manifest slash command has a page; fail the build naming the missing item.
+  Requirements: FR-006, FR-007, FR-017, NFR-007 · Acceptance: AC-007, AC-011, AC-017
 
 ## P2: App shell and navigation
 
@@ -105,7 +109,7 @@ Depends on: P2
   Requirements: FR-016 · Acceptance: AC-023
 
 - [ ] **T4.7** Wire navigation and docs reuse
-  Map README and docs/*.md into nav sections, add the new guide pages, and confirm every page is reachable and no page text is duplicated.
+  Map README and docs/*.md from the reference checkout into nav sections, add the new guide pages under content/, and confirm every page is reachable and no page text is duplicated.
   Requirements: FR-002, FR-016, NFR-005, NFR-007 · Acceptance: AC-016, AC-023, AC-026
 
 ## P5: Quality and delivery
@@ -129,11 +133,15 @@ Depends on: P3, P4
   Requirements: NFR-001 · Acceptance: AC-027
 
 - [ ] **T5.5** Add the Pages build-and-deploy workflow
-  A GitHub Actions job with pinned Rust and dx, cargo and dx caches, the docs drift check, a build under three minutes, upload-pages-artifact, and deploy-pages.
+  A GitHub Actions job in the docs repository that checks out SpecDrive at the pinned ref into _reference/SpecDrive, installs pinned Rust and dx, caches cargo and dx, runs the build and coverage checks, keeps the build under three minutes, then uploads and deploys the Pages artifact.
   Requirements: FR-015, NFR-006 · Acceptance: AC-021, AC-029
+
+- [ ] **T5.6** Link the site from the package README
+  Add the published site URL to the specdrive-cli README, keep docs/*.md as the canonical sources, and confirm npm pack --dry-run contains no site files.
+  Requirements: FR-020 · Acceptance: AC-035
 
 ## Definition of done for the proposal
 
 - Every acceptance criterion has at least one task above and one planned test in `/sdrive:test`.
 - `node .sdrive/scripts/validate-governance.js` passes for spec, plan, tasks, and traceability.
-- The docs drift check passes with the new site pages wired in.
+- The site build passes with page coverage enforced, and the package repo's lint and docs check stay green.

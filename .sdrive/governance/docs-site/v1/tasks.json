@@ -9,21 +9,22 @@
       "tasks": [
         {
           "id": "T1.1",
-          "title": "Scaffold the docs-site crate and pin the toolchain",
-          "description": "Create docs-site/Cargo.toml with dioxus 0.7 (router, fullstack) and the build dependencies, add rust-toolchain.toml and Dioxus.toml (app name, out dir dist, base path), and commit Cargo.lock.",
+          "title": "Scaffold the standalone docs repository and pin the toolchain",
+          "description": "Create ../SpecDrive-docs as its own git repository with Cargo.toml (dioxus 0.7 router and fullstack, build dependencies), Dioxus.toml, rust-toolchain.toml, a committed Cargo.lock, README, LICENSE, and .gitignore; no package.json and no npm publish path.",
           "linkedRequirements": [
-            "NFR-001",
+            "FR-020",
             "NFR-008"
           ],
           "linkedAcceptanceCriteria": [
-            "AC-030"
+            "AC-030",
+            "AC-035"
           ],
           "completed": false
         },
         {
           "id": "T1.2",
           "title": "Define the navigation manifest and loader",
-          "description": "Add docs-site/nav.json (sections, order, titles, descriptions, source paths, slugs) and a typed loader that rejects duplicate slugs and unknown sections.",
+          "description": "Add nav.json at the repository root (sections, order, titles, descriptions, source paths for content/ and the SpecDrive checkout, slugs) and a typed loader that rejects duplicate slugs and unknown sections.",
           "linkedRequirements": [
             "FR-002",
             "NFR-007"
@@ -35,12 +36,27 @@
         },
         {
           "id": "T1.3",
+          "title": "Resolve the SpecDrive reference checkout",
+          "description": "Read SDRIVE_SRC (default ../SpecDrive), verify docs/, README.md, commands/manifest.json, src/index.js, package.json, and logo.png exist, record the commit and package version, and fail naming the resolved path and the missing input.",
+          "linkedRequirements": [
+            "FR-016",
+            "NFR-007"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-023",
+            "AC-031"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T1.4",
           "title": "Build the Markdown pipeline",
           "description": "build.rs walks every nav source, parses optional frontmatter, renders Markdown with pulldown-cmark, derives heading slugs and each page's table of contents, writes the search documents, the sitemap, and a generated content module.",
           "linkedRequirements": [
             "FR-002",
             "FR-003",
             "FR-013",
+            "FR-016",
             "FR-017",
             "NFR-007"
           ],
@@ -53,7 +69,7 @@
           "completed": false
         },
         {
-          "id": "T1.4",
+          "id": "T1.5",
           "title": "Escape untrusted markup and emit the CSP",
           "description": "Configure the renderer to escape raw HTML and event attributes, add the unknown-language plain-text fallback, and inject the Content-Security-Policy and no-referrer meta elements into every page head.",
           "linkedRequirements": [
@@ -70,7 +86,7 @@
           "completed": false
         },
         {
-          "id": "T1.5",
+          "id": "T1.6",
           "title": "Highlight code at build time",
           "description": "Run syntect over every fenced block and emit pre/code markup with token spans and a language class, keeping the client free of highlighting JavaScript.",
           "linkedRequirements": [
@@ -83,16 +99,18 @@
           "completed": false
         },
         {
-          "id": "T1.6",
-          "title": "Extend the docs drift check",
-          "description": "Teach scripts/check-docs.js to verify that nav entries resolve, every docs/*.md is reachable, and every CLI command and manifest slash command has a reference page.",
+          "id": "T1.7",
+          "title": "Enforce page coverage in the build",
+          "description": "Assert that every nav entry resolves, no Markdown page under content/ or docs/ is orphaned, and every CLI command and manifest slash command has a page; fail the build naming the missing item.",
           "linkedRequirements": [
             "FR-006",
+            "FR-007",
             "FR-017",
             "NFR-007"
           ],
           "linkedAcceptanceCriteria": [
             "AC-007",
+            "AC-011",
             "AC-017"
           ],
           "completed": false
@@ -341,7 +359,7 @@
         {
           "id": "T4.7",
           "title": "Wire navigation and docs reuse",
-          "description": "Map README and docs/*.md into nav sections, add the new guide pages, and confirm every page is reachable and no page text is duplicated.",
+          "description": "Map README and docs/*.md from the reference checkout into nav sections, add the new guide pages under content/, and confirm every page is reachable and no page text is duplicated.",
           "linkedRequirements": [
             "FR-002",
             "FR-016",
@@ -424,7 +442,7 @@
         {
           "id": "T5.5",
           "title": "Add the Pages build-and-deploy workflow",
-          "description": "A GitHub Actions job with pinned Rust and dx, cargo and dx caches, the docs drift check, a build under three minutes, upload-pages-artifact, and deploy-pages.",
+          "description": "A GitHub Actions job in the docs repository that checks out SpecDrive at the pinned ref into _reference/SpecDrive, installs pinned Rust and dx, caches cargo and dx, runs the build and coverage checks, keeps the build under three minutes, then uploads and deploys the Pages artifact.",
           "linkedRequirements": [
             "FR-015",
             "NFR-006"
@@ -432,6 +450,18 @@
           "linkedAcceptanceCriteria": [
             "AC-021",
             "AC-029"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T5.6",
+          "title": "Link the site from the package README",
+          "description": "Add the published site URL to the specdrive-cli README, keep docs/*.md as the canonical sources, and confirm npm pack --dry-run contains no site files.",
+          "linkedRequirements": [
+            "FR-020"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-035"
           ],
           "completed": false
         }

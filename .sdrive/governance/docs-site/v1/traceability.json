@@ -10,10 +10,7 @@
       ],
       "planSection": "§2 App shell and routing",
       "taskIds": [
-        "T1.3",
-        "T2.1",
-        "T2.2",
-        "T5.1"
+        "T2.1"
       ],
       "status": "not_started"
     },
@@ -26,8 +23,7 @@
       "planSection": "§3 Content pipeline",
       "taskIds": [
         "T1.2",
-        "T1.3",
-        "T1.6",
+        "T1.4",
         "T4.7"
       ],
       "status": "not_started"
@@ -40,7 +36,8 @@
       ],
       "planSection": "§2 App shell and routing",
       "taskIds": [
-        "T1.3",
+        "T1.4",
+        "T2.2",
         "T2.3",
         "T2.4"
       ],
@@ -77,7 +74,7 @@
       ],
       "planSection": "§6 Content authoring",
       "taskIds": [
-        "T1.6",
+        "T1.7",
         "T4.3"
       ],
       "status": "not_started"
@@ -90,6 +87,7 @@
       ],
       "planSection": "§6 Content authoring",
       "taskIds": [
+        "T1.7",
         "T4.4"
       ],
       "status": "not_started"
@@ -115,8 +113,7 @@
       ],
       "planSection": "§4 Rendering and code blocks",
       "taskIds": [
-        "T1.4",
-        "T1.5",
+        "T1.6",
         "T3.1"
       ],
       "status": "not_started"
@@ -153,7 +150,6 @@
       "planSection": "§7 Quality and security",
       "taskIds": [
         "T3.5",
-        "T4.7",
         "T5.2",
         "T5.3"
       ],
@@ -166,7 +162,7 @@
       ],
       "planSection": "§7 Quality and security",
       "taskIds": [
-        "T1.3",
+        "T1.4",
         "T2.1",
         "T5.1"
       ],
@@ -200,8 +196,10 @@
       "acceptanceCriteriaIds": [
         "AC-023"
       ],
-      "planSection": "§9 Drift checks and single source",
+      "planSection": "§3 Content pipeline",
       "taskIds": [
+        "T1.3",
+        "T1.4",
         "T4.1",
         "T4.5",
         "T4.6",
@@ -217,9 +215,8 @@
       ],
       "planSection": "§9 Drift checks and single source",
       "taskIds": [
-        "T1.3",
-        "T1.6",
-        "T4.3"
+        "T1.4",
+        "T1.7"
       ],
       "status": "not_started"
     },
@@ -228,7 +225,7 @@
       "acceptanceCriteriaIds": [
         "AC-031"
       ],
-      "planSection": "§2 App shell and routing",
+      "planSection": "§3 Content pipeline",
       "taskIds": [
         "T2.4"
       ],
@@ -241,7 +238,19 @@
       ],
       "planSection": "§4 Rendering and code blocks",
       "taskIds": [
-        "T1.4"
+        "T1.5"
+      ],
+      "status": "not_started"
+    },
+    {
+      "requirementId": "FR-020",
+      "acceptanceCriteriaIds": [
+        "AC-035"
+      ],
+      "planSection": "§1 Architecture and stack",
+      "taskIds": [
+        "T1.1",
+        "T5.6"
       ],
       "status": "not_started"
     },
@@ -252,6 +261,7 @@
       ],
       "planSection": "§7 Quality and security",
       "taskIds": [
+        "T1.6",
         "T3.5",
         "T5.4"
       ],
@@ -275,6 +285,7 @@
       ],
       "planSection": "§7 Quality and security",
       "taskIds": [
+        "T2.2",
         "T3.5",
         "T5.2"
       ],
@@ -287,7 +298,7 @@
       ],
       "planSection": "§4 Rendering and code blocks",
       "taskIds": [
-        "T1.4"
+        "T1.5"
       ],
       "status": "not_started"
     },
@@ -324,9 +335,8 @@
       "taskIds": [
         "T1.2",
         "T1.3",
-        "T4.1",
-        "T4.5",
-        "T4.6",
+        "T1.4",
+        "T1.7",
         "T4.7"
       ],
       "status": "not_started"
@@ -349,7 +359,7 @@
       ],
       "planSection": "§7 Quality and security",
       "taskIds": [
-        "T1.4",
+        "T1.5",
         "T5.1"
       ],
       "status": "not_started"
@@ -361,6 +371,7 @@
       ],
       "planSection": "§7 Quality and security",
       "taskIds": [
+        "T1.5",
         "T3.2"
       ],
       "status": "not_started"
