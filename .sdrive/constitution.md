@@ -1,6 +1,6 @@
 # Project Constitution
 
-> **Version:** 1.0.0  
+> **Version:** 1.0.1  
 > **Last Updated:** 2026-11-30  
 > **Status:** Active  
 > **Scope:** the `specdrive-cli` package and every surface this repository ships: the `sdrive` CLI, the local dashboard, the MCP server, agents, schemas, templates, docs, and the public documentation site.
@@ -15,7 +15,7 @@ This document is the single source of truth for all project standards, rules, an
 - **CON-104:** Subprocesses MUST run through `src/lib/execute.js` with argument arrays, never shell strings. <!-- source: CONTRIBUTING.md §Coding rules -->
 - **CON-105:** Every new persisted artifact MUST have a JSON Schema in `schemas/` and MUST validate through `.sdrive/scripts/validate-governance.js`. <!-- source: schemas/*.json; .sdrive/scripts/validate-governance.js -->
 - **CON-106:** The root directories are the source of truth and `.sdrive/` is an installed copy; after changing `agents/`, `commands/`, `dashboard/`, `mcp/`, `migrations/`, `schemas/`, `scripts/`, or `templates/`, `npm run dogfood` MUST be run. <!-- source: CONTRIBUTING.md §Repository layout -->
-- **CON-107:** An auxiliary site or tool written in another language MUST live in its own subdirectory with its own toolchain manifest and MUST NOT be added to the npm `files` list or required by the CLI at runtime. <!-- source: assumption, to be confirmed -->
+- **CON-107:** An auxiliary site or tool written in another language MUST live in its own repository, or in its own subdirectory when it is small, with its own toolchain manifest and MUST NOT be added to the npm `files` list or required by the CLI at runtime. <!-- source: user direction 2026-11-30; the docs site lives in specdrive-docs -->
 
 ## 2. Coding Standards (CON-2xx)
 
@@ -100,3 +100,4 @@ Every feature that touches authentication, user input, or an HTTP surface MUST a
 | Version | Date | Change |
 |---------|------|--------|
 | 1.0.0 | 2026-11-30 | Initial constitution discovered from the repository; security baseline declared. |
+| 1.0.1 | 2026-11-30 | CON-107 permits an auxiliary site in its own repository; the documentation site moves to `specdrive-docs`. |
