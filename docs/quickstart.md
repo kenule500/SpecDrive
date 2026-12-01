@@ -365,4 +365,3 @@ press `Ctrl+C` when you are done. Use `--no-dashboard` to skip that.
 ## Commands Reference
 
 See [commands.md](commands.md) for all commands.
-```
