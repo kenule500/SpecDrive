@@ -53,6 +53,12 @@
               "by": "agent",
               "timestamp": "2026-12-01T12:46:32.164Z",
               "note": "Scaffolded ../SpecDrive-docs (commit 5e2933d) and rendered 8 documentation routes with dx build --ssg."
+            },
+            {
+              "event": "implementation_progress",
+              "by": "agent",
+              "timestamp": "2026-12-01T16:10:00.000Z",
+              "note": "Prerendered 9 routes into dist/ (commit 1f6d51e of ../SpecDrive-docs); added the nav coverage guard, canonical/OG metadata, robots.txt, sitemap.xml, the pre-hydration theme boot, and the Pages workflow. CSP now allows unsafe-inline/unsafe-eval because the Dioxus interpreter needs them; NFR-009 forbids them, so this needs a spec amendment at the implementation gate."
             }
           ]
         }
