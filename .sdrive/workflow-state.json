@@ -11,7 +11,7 @@
           "phase": "backlog",
           "currentStep": "specification",
           "gates": {
-            "specification": "pending",
+            "specification": "approved",
             "planning": "pending",
             "implementation": "pending",
             "review": "pending"
@@ -33,6 +33,13 @@
               "event": "gate_reopened_scope_change",
               "by": "agent",
               "timestamp": "2026-12-01T10:06:22.885Z"
+            },
+            {
+              "event": "specification_approved",
+              "by": "kenule500",
+              "actor": "kenule500",
+              "previousValue": "pending",
+              "timestamp": "2026-12-01T10:12:51.725Z"
             }
           ]
         }
