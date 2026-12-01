@@ -1,0 +1,16 @@
+{
+  "events": [
+    {
+      "timestamp": "2026-11-30T17:05:02.950Z",
+      "actor": "kenule500",
+      "feature": "docs-site",
+      "version": "v1",
+      "gate": "specification",
+      "previousValue": "pending",
+      "delegated": false,
+      "event": "gate_approved",
+      "prevHash": "GENESIS",
+      "hash": "b8717db294fd1169a6c29bab5d0eaa95c8c12014f3358a9d8a871a2268b3c2ec"
+    }
+  ]
+}
