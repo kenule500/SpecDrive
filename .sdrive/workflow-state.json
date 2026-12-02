@@ -8,10 +8,10 @@
       "versions": [
         {
           "id": "v1",
-          "phase": "backlog",
-          "currentStep": "specification",
+          "phase": "ongoing",
+          "currentStep": "implementation",
           "gates": {
-            "specification": "pending",
+            "specification": "approved",
             "planning": "pending",
             "implementation": "pending",
             "review": "pending"
@@ -65,6 +65,19 @@
               "timestamp": "2026-12-02T09:20:00.000Z",
               "summary": "Extended docs-site with US-012..014, FR-021..027, NFR-012..015, AC-036..048 and EC-011..014 to cover the approved docs prototype (top bar, progress, tokens, callouts, disclosures, tabs, permalinks, footer feedback, code copy, CSP). Withdrew AC-032 because frame-ancestors cannot be delivered in a meta element.",
               "by": "agent"
+            },
+            {
+              "event": "specification_approved",
+              "by": "kenule500",
+              "actor": "kenule500",
+              "previousValue": "pending",
+              "timestamp": "2026-12-02T12:10:58.665Z"
+            },
+            {
+              "event": "implementation_progress",
+              "by": "agent",
+              "timestamp": "2026-12-02T14:27:23.033Z",
+              "note": "P6 design parity landed in ../SpecDrive-docs: tokens, top bar, progress bar, callouts/disclosures/tabs, heading permalinks, footer feedback, resumable copy, CSP guard, directive diagnostics."
             }
           ]
         }

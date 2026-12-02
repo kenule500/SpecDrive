@@ -35,6 +35,18 @@
       "event": "gate_approved",
       "prevHash": "eeefd7e08024b8ad14b7146b5c31a3bb7a026214db3911cddc7e66fb3ed482e2",
       "hash": "3cc5439507eeb9b90b989efcfb98d9133b3de1b7f7dc841740225872711a741c"
+    },
+    {
+      "timestamp": "2026-12-02T12:10:58.907Z",
+      "actor": "kenule500",
+      "feature": "docs-site",
+      "version": "v1",
+      "gate": "specification",
+      "previousValue": "pending",
+      "delegated": false,
+      "event": "gate_approved",
+      "prevHash": "3cc5439507eeb9b90b989efcfb98d9133b3de1b7f7dc841740225872711a741c",
+      "hash": "f49e96836db6fed3043b9dcfe8f26633607af72e77b1da388b4ae8c0a6503780"
     }
   ]
 }

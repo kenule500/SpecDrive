@@ -12,6 +12,9 @@ Install globally so the `sdrive` command is available everywhere.
 npm install -g specdrive-cli@latest
 ```
 
+> [!NOTE]
+> SpecDrive needs Node.js 18 or later. The published package is `specdrive-cli`; the command it installs is `sdrive`.
+
 Other package managers:
 
 ```bash
