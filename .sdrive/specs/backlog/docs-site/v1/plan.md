@@ -137,4 +137,45 @@ Build time: resolve SDRIVE_SRC -> verify inputs -> nav.json -> resolve sources i
 - **RISK-006**: Third-party fonts add licence, privacy, and layout risk. — System font stack only; no external font or CDN requests.
 - **RISK-007**: The docs build breaks when the package repository moves files. — One expected-input list, fail fast naming the missing input and the resolved commit, and print the SHA in the footer and the deploy log.
 
-Phases: P1 content foundation, P2 app shell, P3 reading experience, P4 content authoring, P5 quality and delivery. Each phase ends with a green site build and, when the change also touches this repository, `node .sdrive/scripts/validate-governance.js`.
+## 13. Documentation shell
+
+The approved design (specdrive.html) puts a product-grade shell around the prose: a sticky top bar, a reading-progress line, and one token system. Today the site has a plain header with search and theme only, so this section adds the missing chrome and replaces the ad-hoc colours with tokens.
+
+- **Top bar** (`src/components/topbar.rs`, create): brand mark, a "Docs" chip, three section links (Learn → getting-started, Reference → workflow/reference, Operations → governance/guides) with the active section derived from the current route, the search trigger, the theme control, and GitHub/npm links. Keyboard order: brand, sections, search, theme, external links.
+- **Reading progress** (`src/components/progress.rs`, create): a 2 px bar fixed above the top bar, width driven by `scrollY / (scrollHeight - innerHeight)`, `aria-hidden`, `pointer-events: none`, and frozen under `prefers-reduced-motion`.
+- **Tokens** (`assets/tokens.css`, create): the design's colour, radius, spacing, and type scale as custom properties with light and dark values, including the indigo accent and the 4.5:1 body-text contrast. `assets/app.css` (modify) consumes tokens and keeps no literal colours.
+- **Type**: Inter and JetBrains Mono self-hosted as woff2 subsets under `assets/fonts/` with `font-display: swap` and a system fallback, because NFR-014 forbids the Google Fonts request the prototype makes.
+
+| Component | Action | Requirements |
+|-----------|--------|--------------|
+| `src/components/topbar.rs` | create | FR-021, AC-036 |
+| `src/components/progress.rs` | create | FR-021, AC-037 |
+| `assets/tokens.css` | create | FR-022, AC-038 |
+| `assets/fonts/` | create | NFR-014, AC-048 |
+| `assets/app.css`, `src/main.rs` | modify | FR-021, FR-022 |
+
+## 14. Content components
+
+Page text stays in Markdown (NFR-015), so every design component is a directive `build.rs` recognises before Markdown parsing and renders as HTML. Unknown directives fall back to plain blocks and print a build warning (EC-011).
+
+- **Callouts**: a blockquote whose first line is `[!NOTE]`, `[!PITFALL]`, `[!REFUSAL]`, or `[!RECAP]`. The marker is stripped, the body is rendered as normal Markdown, and the result carries `class="callout note|pitfall|refusal|recap"`, an icon, and `role="note"` (AC-039).
+- **Disclosures**: `::: deepdive Title` / `::: challenge Question` blocks render as `<details class="deepdive|challenge">` with `<summary>` and an `open` attribute so the answer is visible without JavaScript (AC-040, EC-012).
+- **Tab groups**: `::: tabs` with `:: tab <id>` sections renders a `role="tablist"` widget; arrow keys move the selection, each panel keeps its tabpanel role, and without JavaScript every panel renders inline in order (AC-041).
+- **Lists and tables**: task-list checkboxes keep their state, and each table is wrapped in a scroll container whose header stays visible (AC-042).
+- **Heading permalinks**: every heading gains an `h-anchor` control and a stable id; the TOC observes headings with `IntersectionObserver` to mark the current one and offers "Back to top" (AC-043).
+
+Directive parsing lives in `src/directives.rs` (create) so `build.rs` only orchestrates; `src/components/toc.rs` (modify) gains the scroll spy; `src/components/sidebar.rs` (modify) gains the drawer parity needed by the new top bar.
+
+## 15. Page footer and feedback
+
+The footer (`src/components/footer.rs`, modify) keeps prev/next and adds a "Was this page helpful?" control whose answer is stored locally and, when the reader chooses, turned into a prefilled GitHub issue — no third-party script, no network call (AC-044). "Edit this page" and "Report an issue" resolve from the page's `sourcePath` to `github.com/kenule500/SpecDrive/blob/main/...`, so a reader lands on the exact file.
+
+## 16. Code blocks and copy
+
+The existing highlighter output is wrapped in `<figure class="code">` with a `<figcaption>` naming the language or block title, and a copy control (`src/components/code_block.rs`, modify). Copy uses `navigator.clipboard.writeText` with an `execCommand` fallback, announces the result through an `aria-live` region, and never throws (AC-045, EC-013). The landing-page install chip (`src/routes/home.rs`, modify) copies its command in place (AC-046).
+
+## 17. Security policy and first-party assets
+
+The policy shipped today already allows `'unsafe-inline'` and `'unsafe-eval'` because the Dioxus interpreter needs them; NFR-012 turns that into a documented decision instead of an unexplained header. The README (modify) records each allowance and its reason, and the build fails if a page is missing the policy (AC-047). Fonts move in-repo (see §13), so a runtime scan of the rendered pages finds only same-origin requests (AC-048).
+
+Phases: P1 content foundation, P2 app shell, P3 reading experience, P4 content authoring, P5 quality and delivery, P6 design parity. Each phase ends with a green site build and, when the change also touches this repository, `node .sdrive/scripts/validate-governance.js`.

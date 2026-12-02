@@ -386,6 +386,142 @@
         "T5.1"
       ],
       "status": "not_started"
+    },
+    {
+      "requirementId": "FR-021",
+      "acceptanceCriteriaIds": [
+        "AC-036",
+        "AC-037"
+      ],
+      "taskIds": [
+        "T6.2",
+        "T6.3"
+      ],
+      "status": "not_started",
+      "planSection": "§13 Documentation shell"
+    },
+    {
+      "requirementId": "FR-022",
+      "acceptanceCriteriaIds": [
+        "AC-038"
+      ],
+      "taskIds": [
+        "T6.1"
+      ],
+      "status": "not_started",
+      "planSection": "§13 Documentation shell"
+    },
+    {
+      "requirementId": "FR-023",
+      "acceptanceCriteriaIds": [
+        "AC-039",
+        "AC-040",
+        "AC-041",
+        "AC-042"
+      ],
+      "taskIds": [
+        "T6.4",
+        "T6.5"
+      ],
+      "status": "not_started",
+      "planSection": "§14 Content components"
+    },
+    {
+      "requirementId": "FR-024",
+      "acceptanceCriteriaIds": [
+        "AC-043"
+      ],
+      "taskIds": [
+        "T6.6"
+      ],
+      "status": "not_started",
+      "planSection": "§14 Content components"
+    },
+    {
+      "requirementId": "FR-025",
+      "acceptanceCriteriaIds": [
+        "AC-044"
+      ],
+      "taskIds": [
+        "T6.7"
+      ],
+      "status": "not_started",
+      "planSection": "§15 Page footer and feedback"
+    },
+    {
+      "requirementId": "FR-026",
+      "acceptanceCriteriaIds": [
+        "AC-045",
+        "AC-046"
+      ],
+      "taskIds": [
+        "T6.8"
+      ],
+      "status": "not_started",
+      "planSection": "§16 Code blocks and copy"
+    },
+    {
+      "requirementId": "FR-027",
+      "acceptanceCriteriaIds": [
+        "AC-047",
+        "AC-048"
+      ],
+      "taskIds": [
+        "T6.9"
+      ],
+      "status": "not_started",
+      "planSection": "§17 Security policy and first-party assets"
+    },
+    {
+      "requirementId": "NFR-012",
+      "acceptanceCriteriaIds": [
+        "AC-047"
+      ],
+      "taskIds": [
+        "T6.9"
+      ],
+      "status": "not_started",
+      "planSection": "§17 Security policy and first-party assets"
+    },
+    {
+      "requirementId": "NFR-013",
+      "acceptanceCriteriaIds": [
+        "AC-038",
+        "AC-041",
+        "AC-042"
+      ],
+      "taskIds": [
+        "T6.3",
+        "T6.5"
+      ],
+      "status": "not_started",
+      "planSection": "§14 Content components"
+    },
+    {
+      "requirementId": "NFR-014",
+      "acceptanceCriteriaIds": [
+        "AC-048"
+      ],
+      "taskIds": [
+        "T6.1"
+      ],
+      "status": "not_started",
+      "planSection": "§13 Documentation shell"
+    },
+    {
+      "requirementId": "NFR-015",
+      "acceptanceCriteriaIds": [
+        "AC-039",
+        "AC-040",
+        "AC-041"
+      ],
+      "taskIds": [
+        "T6.4",
+        "T6.5",
+        "T6.10"
+      ],
+      "status": "not_started",
+      "planSection": "§14 Content components"
     }
   ]
 }

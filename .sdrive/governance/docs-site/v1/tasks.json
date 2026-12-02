@@ -466,6 +466,149 @@
           "completed": false
         }
       ]
+    },
+    {
+      "phaseId": "P6",
+      "name": "Design parity with the approved prototype",
+      "dependencies": [
+        "P3",
+        "P4"
+      ],
+      "tasks": [
+        {
+          "id": "T6.1",
+          "title": "Add the design-token sheet and self-host the type",
+          "description": "Create assets/tokens.css with the design colour, radius, spacing, and type scale for both themes; add Inter and JetBrains Mono woff2 subsets under assets/fonts/; remove literal colours and the external font reference from assets/app.css.",
+          "linkedRequirements": [
+            "FR-022",
+            "NFR-014"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-038",
+            "AC-048"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T6.2",
+          "title": "Build the top bar",
+          "description": "src/components/topbar.rs: brand, Docs chip, Learn/Reference/Operations links with active state from the current route, search trigger, theme control, and GitHub/npm links; wire it into the shell.",
+          "linkedRequirements": [
+            "FR-021"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-036"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T6.3",
+          "title": "Add the reading-progress indicator",
+          "description": "src/components/progress.rs: a 2 px scroll-linked bar, aria-hidden, pointer-events none, static under reduced motion.",
+          "linkedRequirements": [
+            "FR-021",
+            "NFR-013"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-037"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T6.4",
+          "title": "Render callouts, disclosures, task lists, and tables",
+          "description": "src/directives.rs: parse [!NOTE]-style markers into callouts and ::: deepdive|challenge into disclosures with answers present and open; wrap tables in a scroll container; style task-list checkboxes. Print a warning and fall back for unknown directives.",
+          "linkedRequirements": [
+            "FR-023",
+            "NFR-015"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-039",
+            "AC-040",
+            "AC-042"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T6.5",
+          "title": "Render tab groups",
+          "description": "Parse ::: tabs and :: tab into an accessible tablist with arrow-key support; render every panel in order when JavaScript is unavailable.",
+          "linkedRequirements": [
+            "FR-023",
+            "NFR-013",
+            "NFR-015"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-041"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T6.6",
+          "title": "Add heading permalinks and TOC scroll spy",
+          "description": "Give each heading a stable id and an h-anchor control; observe headings with IntersectionObserver to mark the current TOC entry; add Back to top.",
+          "linkedRequirements": [
+            "FR-024"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-043"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T6.7",
+          "title": "Extend the page footer",
+          "description": "Add the Was this page helpful control and Edit this page / Report an issue links resolved from the page source path, keeping prev/next.",
+          "linkedRequirements": [
+            "FR-025"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-044"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T6.8",
+          "title": "Caption code blocks and copy from them",
+          "description": "Wrap highlighted output in a captioned figure with a copy control and an aria-live confirmation, with an execCommand fallback; copy the install chip command in place.",
+          "linkedRequirements": [
+            "FR-026"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-045",
+            "AC-046"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T6.9",
+          "title": "Document and enforce the CSP",
+          "description": "Keep the shipped policy, record each allowance and its reason in the README, and fail the build when a page lacks the meta policy.",
+          "linkedRequirements": [
+            "FR-027",
+            "NFR-012"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-047",
+            "AC-048"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T6.10",
+          "title": "Guard the directive syntax",
+          "description": "Extend the nav and source guard so a malformed directive fails the build with file and line, and document the four directive forms for authors.",
+          "linkedRequirements": [
+            "NFR-015"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-039",
+            "AC-040",
+            "AC-041"
+          ],
+          "completed": false
+        }
+      ]
     }
   ]
 }

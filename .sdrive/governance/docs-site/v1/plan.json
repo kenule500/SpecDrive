@@ -78,6 +78,51 @@
         "name": ".github/workflows/pages.yml",
         "action": "create",
         "description": "Checks out SpecDrive at the pinned ref, builds, runs coverage and payload-budget checks, uploads the Pages artifact, and deploys."
+      },
+      {
+        "name": "src/components/topbar.rs",
+        "action": "create",
+        "description": "Sticky top bar: brand and Docs chip, section links with active state, search trigger, theme control, repository and package links."
+      },
+      {
+        "name": "src/components/progress.rs",
+        "action": "create",
+        "description": "Reading-progress bar bound to scroll depth, aria-hidden, pointer-events none, static under reduced motion."
+      },
+      {
+        "name": "src/directives.rs",
+        "action": "create",
+        "description": "Pre-Markdown directive parser for callouts, disclosures, tab groups, task lists, and tables, with a warned fallback for unknown directives."
+      },
+      {
+        "name": "assets/tokens.css",
+        "action": "create",
+        "description": "Design tokens for both themes: colour, radius, spacing, and type scale, including the 4.5:1 body-text contrast pair."
+      },
+      {
+        "name": "assets/fonts/",
+        "action": "create",
+        "description": "Self-hosted Inter and JetBrains Mono woff2 subsets so the site makes no third-party request."
+      },
+      {
+        "name": "src/components/code_block.rs",
+        "action": "modify",
+        "description": "Captioned code figure with a copy control, aria-live confirmation, and an execCommand fallback."
+      },
+      {
+        "name": "src/components/footer.rs",
+        "action": "modify",
+        "description": "Page footer with the helpfulness control, source links for edit and report, and prev/next."
+      },
+      {
+        "name": "src/components/toc.rs",
+        "action": "modify",
+        "description": "Table of contents with IntersectionObserver scroll spy and Back to top."
+      },
+      {
+        "name": "assets/app.css",
+        "action": "modify",
+        "description": "Consume the token sheet everywhere; remove literal colours and the external font reference."
       }
     ],
     "referencedRequirementIds": [
@@ -409,6 +454,12 @@
       "type": "internal",
       "action": "add",
       "notes": "docs/*.md, README.md, commands/manifest.json, src/index.js, package.json, and logo.png read at build time; SDRIVE_SRC selects it (default ../SpecDrive)."
+    },
+    {
+      "name": "fonts (self-hosted)",
+      "type": "internal",
+      "action": "add",
+      "notes": "Inter and JetBrains Mono woff2 subsets committed under assets/fonts/; no CDN. skill: none"
     }
   ],
   "risks": [

@@ -145,3 +145,27 @@ Depends on: P3, P4
 - Every acceptance criterion has at least one task above and one planned test in `/sdrive:test`.
 - `node .sdrive/scripts/validate-governance.js` passes for spec, plan, tasks, and traceability.
 - The site build passes with page coverage enforced, and the package repo's lint and docs check stay green.
+
+## P6: Design parity with the approved prototype
+
+- [ ] **T6.1** Add the design-token sheet and self-host the type
+  Create `assets/tokens.css` with the design's colour, radius, spacing, and type scale for both themes; add Inter and JetBrains Mono woff2 subsets under `assets/fonts/`; remove literal colours and the external font reference from `assets/app.css` (FR-022, NFR-014, AC-038, AC-048).
+- [ ] **T6.2** Build the top bar
+  `src/components/topbar.rs`: brand, Docs chip, Learn/Reference/Operations links with active state from the current route, search trigger, theme control, and GitHub/npm links; wire it into the shell (FR-021, AC-036).
+- [ ] **T6.3** Add the reading-progress indicator
+  `src/components/progress.rs`: a 2 px scroll-linked bar, aria-hidden, pointer-events none, static under reduced motion (FR-021, NFR-013, AC-037).
+- [ ] **T6.4** Render callouts, disclosures, task lists, and tables
+  `src/directives.rs`: parse `[!NOTE]`-style markers into callouts and `::: deepdive|challenge` into disclosures with answers present and `open`; wrap tables in a scroll container; style task-list checkboxes. Print a warning and fall back for unknown directives (FR-023, NFR-015, AC-039, AC-040, AC-042, EC-011, EC-012).
+- [ ] **T6.5** Render tab groups
+  Parse `::: tabs` / `:: tab` into an accessible tablist with arrow-key support; render every panel in order when JavaScript is unavailable (FR-023, NFR-013, NFR-015, AC-041).
+- [ ] **T6.6** Add heading permalinks and TOC scroll spy
+  Give each heading a stable id and an `h-anchor` control; observe headings with IntersectionObserver to mark the current TOC entry; add "Back to top" (FR-024, AC-043).
+- [ ] **T6.7** Extend the page footer
+  Add the "Was this page helpful?" control and "Edit this page"/"Report an issue" links resolved from the page source path, keeping prev/next (FR-025, AC-044).
+- [ ] **T6.8** Caption code blocks and copy from them
+  Wrap highlighted output in a captioned figure with a copy control and an aria-live confirmation, with an execCommand fallback; copy the install chip command in place (FR-026, AC-045, AC-046, EC-013).
+- [ ] **T6.9** Document and enforce the CSP
+  Keep the shipped policy, record each allowance and its reason in the README, and fail the build when a page lacks the meta policy (FR-027, NFR-012, AC-047, AC-048).
+- [ ] **T6.10** Guard the directive syntax
+  Extend the nav/source guard so a malformed directive fails the build with file and line, and document the four directive forms for authors (NFR-015, EC-011).
+

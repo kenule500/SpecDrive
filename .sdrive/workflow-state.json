@@ -9,10 +9,10 @@
         {
           "id": "v1",
           "phase": "backlog",
-          "currentStep": "implementation",
+          "currentStep": "specification",
           "gates": {
-            "specification": "approved",
-            "planning": "approved",
+            "specification": "pending",
+            "planning": "pending",
             "implementation": "pending",
             "review": "pending"
           },
@@ -57,8 +57,14 @@
             {
               "event": "implementation_progress",
               "by": "agent",
-              "timestamp": "2026-12-01T16:10:00.000Z",
+              "timestamp": "2026-12-01T16:10:00Z",
               "note": "Prerendered 9 routes into dist/ (commit 1f6d51e of ../SpecDrive-docs); added the nav coverage guard, canonical/OG metadata, robots.txt, sitemap.xml, the pre-hydration theme boot, and the Pages workflow. CSP now allows unsafe-inline/unsafe-eval because the Dioxus interpreter needs them; NFR-009 forbids them, so this needs a spec amendment at the implementation gate."
+            },
+            {
+              "event": "spec_updated",
+              "timestamp": "2026-12-02T09:20:00.000Z",
+              "summary": "Extended docs-site with US-012..014, FR-021..027, NFR-012..015, AC-036..048 and EC-011..014 to cover the approved docs prototype (top bar, progress, tokens, callouts, disclosures, tabs, permalinks, footer feedback, code copy, CSP). Withdrew AC-032 because frame-ancestors cannot be delivered in a meta element.",
+              "by": "agent"
             }
           ]
         }

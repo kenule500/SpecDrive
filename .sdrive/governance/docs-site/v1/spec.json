@@ -213,7 +213,10 @@
         },
         {
           "id": "AC-032",
-          "text": "Given a built page, when I inspect its head, then a Content-Security-Policy meta element forbids inline script and framing, and the page carries a no-referrer policy."
+          "text": "Given a built page, when I inspect its head, then a Content-Security-Policy meta element forbids inline script and framing, and the page carries a no-referrer policy.",
+          "withdrawn": true,
+          "withdrawnReason": "A meta element cannot deliver frame-ancestors, and the Dioxus runtime requires an inline hydration payload plus eval for its interpreter, so the stated policy cannot be emitted or enforced from the page.",
+          "withdrawnEvidence": "https://www.w3.org/TR/CSP3/#directive-frame-ancestors - frame-ancestors is ignored when delivered in a meta element; the policy that actually ships is specified in AC-047."
         },
         {
           "id": "AC-033",
@@ -260,6 +263,85 @@
         {
           "id": "AC-035",
           "text": "Given the specdrive-cli repository, when I inspect it, then it contains no site source, Rust toolchain, or docs build step, the published package contains only CLI files, and its README links to the published site."
+        }
+      ]
+    },
+    {
+      "id": "US-012",
+      "title": "Navigate the documented shell the design specifies",
+      "role": "a reader arriving from the product site",
+      "want": "the documentation to open with the same top bar, section navigation, and reading aids as the approved design",
+      "benefit": "the docs feel like one product rather than a separate microsite",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-036",
+          "text": "Given any page, when it renders, then a sticky top bar shows the brand mark with a Docs chip, the section links Learn, Reference, and Operations with the current section marked active, the search trigger, the theme control, and links to the GitHub repository and the npm package."
+        },
+        {
+          "id": "AC-037",
+          "text": "Given a page longer than the viewport, when I scroll, then a two-pixel reading-progress bar above the top bar tracks scroll depth, ignores pointer events, is hidden from assistive technology, and does not animate when the reader prefers reduced motion."
+        },
+        {
+          "id": "AC-038",
+          "text": "Given either theme, when I read body text and interface labels, then colours, radii, spacing, and type sizes come from one set of CSS custom properties, body text meets a contrast ratio of at least 4.5:1, and no page ships a hard-coded colour outside those tokens."
+        }
+      ]
+    },
+    {
+      "id": "US-013",
+      "title": "Read structured content the way the design presents it",
+      "role": "a developer working through a guide",
+      "want": "callouts, disclosures, tabbed install commands, checklists, tables, and anchored headings",
+      "benefit": "the material stays scannable instead of becoming one long wall of prose",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-039",
+          "text": "Given a blockquote marked as a note, pitfall, refusal, or recap, when the page renders, then it becomes a coloured callout with an icon, a heading, and a semantic role, and its body is escaped exactly like ordinary prose."
+        },
+        {
+          "id": "AC-040",
+          "text": "Given a deep-dive or challenge block, when the page renders, then it becomes a disclosure with a summary line, the answer is present in the prerendered HTML, and the control opens and closes from the keyboard."
+        },
+        {
+          "id": "AC-041",
+          "text": "Given a tab group such as the package-manager examples, when it renders, then the tabs expose the tablist, tab, and tabpanel roles, arrow keys move between tabs, exactly one panel is visible at a time, and with JavaScript disabled every panel is visible in order."
+        },
+        {
+          "id": "AC-042",
+          "text": "Given a task list or a table, when it renders, then checklist items show their checked state, wide tables scroll inside the content column with a header that stays visible, and neither element pushes the page sideways."
+        },
+        {
+          "id": "AC-043",
+          "text": "Given any heading, when I hover or focus it, then a permalink control appears that copies or opens the heading anchor, the table of contents highlights the section I am reading as I scroll, and a Back to top control returns me to the start of the page."
+        },
+        {
+          "id": "AC-044",
+          "text": "Given the end of a page, when I reach the footer, then a Was this page helpful control records a privacy-preserving answer, the previous and next links remain, and Edit this page and Report an issue links point at the exact source file in the SpecDrive repository."
+        }
+      ]
+    },
+    {
+      "id": "US-014",
+      "title": "Copy what the docs tell me to run",
+      "role": "a reader following a command",
+      "want": "a copy control on every snippet and on the install chip",
+      "benefit": "I can paste the exact command without retyping it",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-045",
+          "text": "Given a fenced code block, when it renders, then it becomes a captioned figure that names the language or label, offers a copy button that writes the exact source to the clipboard, announces success through a live region, and reports failure without throwing."
+        },
+        {
+          "id": "AC-046",
+          "text": "Given the landing page install chip, when I activate its copy control, then the install command is copied and the control confirms it in place."
+        },
+        {
+          "id": "AC-047",
+          "text": "Given a built page, when I inspect its head, then the Content-Security-Policy allows exactly the directives the client runtime needs - inline style and script for the hydration payload, and eval or wasm-unsafe-eval for the interpreter - and the README explains why each allowance exists."
+        },
+        {
+          "id": "AC-048",
+          "text": "Given a loaded page, when I watch the network panel, then every request is first-party: no font, icon, analytics, or CDN request leaves the site."
         }
       ]
     }
@@ -415,6 +497,61 @@
       "linkedAcceptanceCriteria": [
         "AC-035"
       ]
+    },
+    {
+      "id": "FR-021",
+      "text": "The site MUST render a sticky top bar carrying the brand and Docs chip, the section-level links Learn, Reference, and Operations with the active section marked, the search trigger, the theme control, and repository and package links, plus a reading-progress indicator.",
+      "linkedAcceptanceCriteria": [
+        "AC-036",
+        "AC-037"
+      ]
+    },
+    {
+      "id": "FR-022",
+      "text": "The site MUST drive every colour, radius, spacing, and type value from one token set with light and dark values, meeting 4.5:1 contrast for body text.",
+      "linkedAcceptanceCriteria": [
+        "AC-038"
+      ]
+    },
+    {
+      "id": "FR-023",
+      "text": "The Markdown pipeline MUST support callouts, disclosures, tab groups, task lists, and tables, authored from Markdown alone and rendered without per-page components.",
+      "linkedAcceptanceCriteria": [
+        "AC-039",
+        "AC-040",
+        "AC-041",
+        "AC-042"
+      ]
+    },
+    {
+      "id": "FR-024",
+      "text": "The site MUST give every heading a permalink control, highlight the current section in the table of contents while scrolling, and offer a back-to-top control.",
+      "linkedAcceptanceCriteria": [
+        "AC-043"
+      ]
+    },
+    {
+      "id": "FR-025",
+      "text": "The site MUST end each page with a feedback control, previous and next links, and source links for editing and reporting an issue on the exact file.",
+      "linkedAcceptanceCriteria": [
+        "AC-044"
+      ]
+    },
+    {
+      "id": "FR-026",
+      "text": "The site MUST render fenced code as a captioned figure with a copy control and an announced result, and MUST copy the landing-page install command in place.",
+      "linkedAcceptanceCriteria": [
+        "AC-045",
+        "AC-046"
+      ]
+    },
+    {
+      "id": "FR-027",
+      "text": "The site MUST ship a Content-Security-Policy that matches the client runtime actual requirements and documents each allowance.",
+      "linkedAcceptanceCriteria": [
+        "AC-047",
+        "AC-048"
+      ]
     }
   ],
   "nonFunctionalRequirements": [
@@ -495,6 +632,38 @@
       "linkedAcceptanceCriteria": [
         "AC-034"
       ]
+    },
+    {
+      "id": "NFR-012",
+      "text": "The page policy MUST be the narrowest policy the client runtime can execute under: inline style and script are limited to the hydration payload, eval or wasm-unsafe-eval is granted only for interpreter and module loading, and framing control is delegated to hosting headers because a meta element cannot set frame-ancestors.",
+      "linkedAcceptanceCriteria": [
+        "AC-047"
+      ]
+    },
+    {
+      "id": "NFR-013",
+      "text": "Every interactive control - tabs, disclosures, copy buttons, search, the drawer, and feedback - MUST be keyboard operable and expose its state through ARIA, so an axe scan still reports zero violations.",
+      "linkedAcceptanceCriteria": [
+        "AC-038",
+        "AC-041",
+        "AC-042"
+      ]
+    },
+    {
+      "id": "NFR-014",
+      "text": "The site MUST make no third-party runtime request: no font, icon, analytics, or CDN host, so the design type system is either self-hosted or the system stack.",
+      "linkedAcceptanceCriteria": [
+        "AC-048"
+      ]
+    },
+    {
+      "id": "NFR-015",
+      "text": "Every content component MUST be authorable from Markdown with no Rust change, preserving the single-source rule for page text.",
+      "linkedAcceptanceCriteria": [
+        "AC-039",
+        "AC-040",
+        "AC-041"
+      ]
     }
   ],
   "edgeCases": [
@@ -547,6 +716,26 @@
       "id": "EC-010",
       "description": "The SpecDrive reference checkout is missing, incomplete, or behind the expected layout.",
       "expectedBehavior": "The build fails, names SDRIVE_SRC and the missing input, prints the resolved commit, and never falls back to copied text."
+    },
+    {
+      "id": "EC-011",
+      "description": "A callout or tab block declares a type the renderer does not know.",
+      "expectedBehavior": "The block renders as an ordinary blockquote or plain list, the build prints a warning naming the file and line, and the page still succeeds."
+    },
+    {
+      "id": "EC-012",
+      "description": "JavaScript is unavailable.",
+      "expectedBehavior": "Callouts and tables render normally, disclosures are expanded, all tab panels are listed in order, and copy controls are omitted rather than shown as dead buttons."
+    },
+    {
+      "id": "EC-013",
+      "description": "The clipboard API is blocked by the browser.",
+      "expectedBehavior": "The copy control falls back to selecting the code text, the failure is announced, and no console error is thrown."
+    },
+    {
+      "id": "EC-014",
+      "description": "A heading appears twice on one page.",
+      "expectedBehavior": "Both headings get distinct stable anchors, the table of contents lists both, and neither permalink collides."
     }
   ],
   "dependencies": [

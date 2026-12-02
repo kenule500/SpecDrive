@@ -3,7 +3,7 @@ title: Dioxus Documentation Site for SpecDrive
 status: backlog
 version: v1
 created: 2026-11-30
-updated: 2026-11-30
+updated: 2026-12-02
 ---
 
 # Dioxus Documentation Site for SpecDrive
@@ -124,6 +124,37 @@ As a package maintainer, I want the documentation site in its own repository, so
 **Acceptance Criteria:**
 - AC-035: Given the specdrive-cli repository, when I inspect it, then it contains no site source, Rust toolchain, or docs build step, the published package contains only CLI files, and its README links to the published site.
 
+### US-012: Navigate the documented shell the design specifies
+
+As a reader arriving from the product site, I want the documentation to open with the same top bar, section navigation, and reading aids as the approved design, so that the docs feel like one product rather than a separate microsite.
+
+**Acceptance Criteria:**
+- AC-036: Given any page, when it renders, then a sticky top bar shows the brand mark with a "Docs" chip, the section links Learn, Reference, and Operations with the current section marked active, the search trigger, the theme control, and links to the GitHub repository and the npm package.
+- AC-037: Given a page longer than the viewport, when I scroll, then a two-pixel reading-progress bar above the top bar tracks scroll depth, ignores pointer events, is hidden from assistive technology, and does not animate when the reader prefers reduced motion.
+- AC-038: Given either theme, when I read body text and interface labels, then colours, radii, spacing, and type sizes come from one set of CSS custom properties, body text meets a contrast ratio of at least 4.5:1, and no page ships a hard-coded colour outside those tokens.
+
+### US-013: Read structured content the way the design presents it
+
+As a developer working through a guide, I want callouts, disclosures, tabbed install commands, checklists, tables, and anchored headings, so that the material stays scannable instead of becoming one long wall of prose.
+
+**Acceptance Criteria:**
+- AC-039: Given a blockquote marked as a note, pitfall, refusal, or recap, when the page renders, then it becomes a coloured callout with an icon, a heading, and a semantic role, and its body is escaped exactly like ordinary prose.
+- AC-040: Given a deep-dive or challenge block, when the page renders, then it becomes a disclosure with a summary line, the answer is present in the prerendered HTML, and the control opens and closes from the keyboard.
+- AC-041: Given a tab group such as the package-manager examples, when it renders, then the tabs expose the tablist, tab, and tabpanel roles, arrow keys move between tabs, exactly one panel is visible at a time, and with JavaScript disabled every panel is visible in order.
+- AC-042: Given a task list or a table, when it renders, then checklist items show their checked state, wide tables scroll inside the content column with a header that stays visible, and neither element pushes the page sideways.
+- AC-043: Given any heading, when I hover or focus it, then a permalink control appears that copies or opens the heading anchor, the table of contents highlights the section I am reading as I scroll, and a "Back to top" control returns me to the start of the page.
+- AC-044: Given the end of a page, when I reach the footer, then a "Was this page helpful?" control records a privacy-preserving answer, the previous and next links remain, and "Edit this page" and "Report an issue" links point at the exact source file in the SpecDrive repository.
+
+### US-014: Copy what the docs tell me to run
+
+As a reader following a command, I want a copy control on every snippet and on the install chip, so that I can paste the exact command without retyping it.
+
+**Acceptance Criteria:**
+- AC-045: Given a fenced code block, when it renders, then it becomes a captioned figure that names the language or label, offers a copy button that writes the exact source to the clipboard, announces success through a live region, and reports failure without throwing.
+- AC-046: Given the landing page install chip, when I activate its copy control, then the install command is copied and the control confirms it in place.
+- AC-047: Given a built page, when I inspect its head, then the Content-Security-Policy allows exactly the directives the client runtime needs - inline style and script for the hydration payload, and eval or wasm-unsafe-eval for the interpreter - and the README explains why each allowance exists.
+- AC-048: Given a loaded page, when I watch the network panel, then every request is first-party: no font, icon, analytics, or CDN request leaves the site.
+
 ## Requirements
 
 ### Functional Requirements
@@ -147,6 +178,13 @@ As a package maintainer, I want the documentation site in its own repository, so
 - FR-018: The site MUST show breadcrumbs and a documentation version badge derived from package.json at build time. (AC-031)
 - FR-019: The Markdown pipeline MUST escape raw HTML by default and MUST NOT emit executable script or event-handler attributes from content. (AC-025)
 - FR-020: The documentation site MUST live in its own repository and MUST NOT be built, published, or required by the specdrive-cli package. (AC-035)
+- FR-021: The site MUST render a sticky top bar carrying the brand and Docs chip, the section-level links Learn, Reference, and Operations with the active section marked, the search trigger, the theme control, and repository and package links, plus a reading-progress indicator. (AC-036, AC-037)
+- FR-022: The site MUST drive every colour, radius, spacing, and type value from one token set with light and dark values, meeting 4.5:1 contrast for body text. (AC-038)
+- FR-023: The Markdown pipeline MUST support callouts, disclosures, tab groups, task lists, and tables, authored from Markdown alone and rendered without per-page components. (AC-039, AC-040, AC-041, AC-042)
+- FR-024: The site MUST give every heading a permalink control, highlight the current section in the table of contents while scrolling, and offer a back-to-top control. (AC-043)
+- FR-025: The site MUST end each page with a feedback control, previous and next links, and source links for editing and reporting an issue on the exact file. (AC-044)
+- FR-026: The site MUST render fenced code as a captioned figure with a copy control and an announced result, and MUST copy the landing-page install command in place. (AC-045, AC-046)
+- FR-027: The site MUST ship a Content-Security-Policy that matches the client runtime's actual requirements and documents each allowance. (AC-047, AC-048)
 
 ### Non-Functional Requirements
 - NFR-001: On a mid-tier mobile device on a 4G profile, a representative page MUST reach LCP at most 2.5 s with CLS at most 0.1, and the initial compressed payload MUST stay at most 900 kB. (AC-027)
@@ -160,6 +198,10 @@ As a package maintainer, I want the documentation site in its own repository, so
 - NFR-009: Every page MUST carry a Content-Security-Policy that forbids inline script and framing, plus a no-referrer policy (CON-513). (AC-032)
 - NFR-010: Route slugs and search queries MUST be bounded and escaped before use (CON-515). (AC-033)
 - NFR-011: The published site MUST be HTTPS-only with no mixed content (CON-519). (AC-034)
+- NFR-012: The page policy MUST be the narrowest policy the client runtime can execute under: inline style and script are limited to the hydration payload, eval or wasm-unsafe-eval is granted only for interpreter and module loading, and framing control is delegated to hosting headers because a meta element cannot set frame-ancestors. (AC-047)
+- NFR-013: Every interactive control - tabs, disclosures, copy buttons, search, the drawer, and feedback - MUST be keyboard operable and expose its state through ARIA, so an axe scan still reports zero violations. (AC-038, AC-041, AC-042)
+- NFR-014: The site MUST make no third-party runtime request: no font, icon, analytics, or CDN host, so the design's type system is either self-hosted or the system stack. (AC-048)
+- NFR-015: Every content component MUST be authorable from Markdown with no Rust change, preserving the single-source rule for page text. (AC-039, AC-040, AC-041)
 
 ## UI/UX & Data Requirements
 
@@ -198,6 +240,10 @@ Expands the CON-51x controls required for this feature. Controls marked NOT APPL
 - EC-008: A page has no h2 headings. → The table of contents shows a short empty-state note instead of an empty panel.
 - EC-009: The SSG build runs without network access on a clean machine. → The build fails with a message naming the missing dependency; it never emits a partially populated site.
 - EC-010: The SpecDrive reference checkout is missing, incomplete, or behind the expected layout. → The build fails, names SDRIVE_SRC and the missing input, prints the resolved commit, and never falls back to copied text.
+- EC-011: A callout or tab block declares a type the renderer does not know. → The block renders as an ordinary blockquote or plain list, the build prints a warning naming the file and line, and the page still succeeds.
+- EC-012: JavaScript is unavailable. → Callouts and tables render normally, disclosures are expanded, all tab panels are listed in order, and copy controls are omitted rather than shown as dead buttons.
+- EC-013: The clipboard API is blocked by the browser. → The copy control falls back to selecting the code text, the failure is announced, and no console error is thrown.
+- EC-014: A heading appears twice on one page. → Both headings get distinct stable anchors, the table of contents lists both, and neither permalink collides.
 
 ## Detailed Usage Coverage
 
