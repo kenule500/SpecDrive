@@ -82,8 +82,8 @@ function normalizeName(value) {
   .trim()
   .replace(/\\/g, "/")
   .replace(/\/{2,}/g, "/")
-  .replace(/^\.\//, "")
-  .replace(/\/+$/, "");
+  .replace(/\/+$/, "")
+  .replace(/^\.\//, "");
 }
 
 function isAbsoluteEntry(value) {
