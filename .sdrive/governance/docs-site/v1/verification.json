@@ -1,0 +1,674 @@
+{
+  "feature": "docs-site",
+  "status": "pass",
+  "checkedAt": "2026-12-03T21:05:19.579Z",
+  "summary": {
+    "matched": 85,
+    "missing": 0,
+    "renamed": 0,
+    "extra": 0,
+    "withdrawn": 0
+  },
+  "roots": {
+    "conventional": [
+      "src"
+    ],
+    "declared": [
+      "../SpecDrive-docs"
+    ]
+  },
+  "items": {
+    "matched": [
+      {
+        "type": "component",
+        "name": ".gitignore",
+        "action": "create",
+        "resolution": null,
+        "file": ".gitignore"
+      },
+      {
+        "type": "component",
+        "name": "Cargo.lock",
+        "action": "create",
+        "resolution": null,
+        "file": "Cargo.lock"
+      },
+      {
+        "type": "component",
+        "name": "Cargo.toml",
+        "action": "create",
+        "resolution": null,
+        "file": "Cargo.toml"
+      },
+      {
+        "type": "component",
+        "name": "Dioxus.toml",
+        "action": "create",
+        "resolution": null,
+        "file": "Dioxus.toml"
+      },
+      {
+        "type": "component",
+        "name": "README.md",
+        "action": "create",
+        "resolution": null,
+        "file": "README.md"
+      },
+      {
+        "type": "component",
+        "name": "rust-toolchain.toml",
+        "action": "create",
+        "resolution": null,
+        "file": "rust-toolchain.toml"
+      },
+      {
+        "type": "component",
+        "name": "vercel.json",
+        "action": "create",
+        "resolution": null,
+        "file": "vercel.json"
+      },
+      {
+        "type": "component",
+        "name": "build.rs",
+        "action": "create",
+        "resolution": null,
+        "file": "build.rs"
+      },
+      {
+        "type": "component",
+        "name": "nav.json",
+        "action": "create",
+        "resolution": null,
+        "file": "nav.json"
+      },
+      {
+        "type": "component",
+        "name": "src/model.rs",
+        "action": "create",
+        "resolution": null,
+        "file": "src/model.rs"
+      },
+      {
+        "type": "component",
+        "name": "src/main.rs",
+        "action": "create",
+        "resolution": null,
+        "file": "src/main.rs"
+      },
+      {
+        "type": "component",
+        "name": "assets/app.css",
+        "action": "create",
+        "resolution": null,
+        "file": "assets/app.css"
+      },
+      {
+        "type": "component",
+        "name": "assets/site.js",
+        "action": "create",
+        "resolution": null,
+        "file": "assets/site.js"
+      },
+      {
+        "type": "component",
+        "name": "assets/fonts/inter.woff2",
+        "action": "create",
+        "resolution": null,
+        "file": "assets/fonts/inter.woff2"
+      },
+      {
+        "type": "component",
+        "name": "assets/fonts/mono.woff2",
+        "action": "create",
+        "resolution": null,
+        "file": "assets/fonts/mono.woff2"
+      },
+      {
+        "type": "component",
+        "name": "assets/images/logo.png",
+        "action": "create",
+        "resolution": null,
+        "file": "assets/images/logo.png"
+      },
+      {
+        "type": "component",
+        "name": "assets/images/logo-mark.png",
+        "action": "create",
+        "resolution": null,
+        "file": "assets/images/logo-mark.png"
+      },
+      {
+        "type": "component",
+        "name": "content/manifest.json",
+        "action": "create",
+        "resolution": null,
+        "file": "content/manifest.json"
+      },
+      {
+        "type": "component",
+        "name": "content/adapters.md",
+        "action": "create",
+        "resolution": null,
+        "file": "content/adapters.md"
+      },
+      {
+        "type": "component",
+        "name": "content/branching.md",
+        "action": "create",
+        "resolution": null,
+        "file": "content/branching.md"
+      },
+      {
+        "type": "component",
+        "name": "content/ci-cd.md",
+        "action": "create",
+        "resolution": null,
+        "file": "content/ci-cd.md"
+      },
+      {
+        "type": "component",
+        "name": "content/cli-reference.md",
+        "action": "create",
+        "resolution": null,
+        "file": "content/cli-reference.md"
+      },
+      {
+        "type": "component",
+        "name": "content/configuration.md",
+        "action": "create",
+        "resolution": null,
+        "file": "content/configuration.md"
+      },
+      {
+        "type": "component",
+        "name": "content/core-workflow.md",
+        "action": "create",
+        "resolution": null,
+        "file": "content/core-workflow.md"
+      },
+      {
+        "type": "component",
+        "name": "content/dashboard.md",
+        "action": "create",
+        "resolution": null,
+        "file": "content/dashboard.md"
+      },
+      {
+        "type": "component",
+        "name": "content/descoped-work.md",
+        "action": "create",
+        "resolution": null,
+        "file": "content/descoped-work.md"
+      },
+      {
+        "type": "component",
+        "name": "content/directory.md",
+        "action": "create",
+        "resolution": null,
+        "file": "content/directory.md"
+      },
+      {
+        "type": "component",
+        "name": "content/exit-codes.md",
+        "action": "create",
+        "resolution": null,
+        "file": "content/exit-codes.md"
+      },
+      {
+        "type": "component",
+        "name": "content/gates.md",
+        "action": "create",
+        "resolution": null,
+        "file": "content/gates.md"
+      },
+      {
+        "type": "component",
+        "name": "content/installation.md",
+        "action": "create",
+        "resolution": null,
+        "file": "content/installation.md"
+      },
+      {
+        "type": "component",
+        "name": "content/introduction.md",
+        "action": "create",
+        "resolution": null,
+        "file": "content/introduction.md"
+      },
+      {
+        "type": "component",
+        "name": "content/lifecycle.md",
+        "action": "create",
+        "resolution": null,
+        "file": "content/lifecycle.md"
+      },
+      {
+        "type": "component",
+        "name": "content/mcp.md",
+        "action": "create",
+        "resolution": null,
+        "file": "content/mcp.md"
+      },
+      {
+        "type": "component",
+        "name": "content/onboarding.md",
+        "action": "create",
+        "resolution": null,
+        "file": "content/onboarding.md"
+      },
+      {
+        "type": "component",
+        "name": "content/permissions.md",
+        "action": "create",
+        "resolution": null,
+        "file": "content/permissions.md"
+      },
+      {
+        "type": "component",
+        "name": "content/pipeline.md",
+        "action": "create",
+        "resolution": null,
+        "file": "content/pipeline.md"
+      },
+      {
+        "type": "component",
+        "name": "content/quick-start.md",
+        "action": "create",
+        "resolution": null,
+        "file": "content/quick-start.md"
+      },
+      {
+        "type": "component",
+        "name": "content/slash-commands.md",
+        "action": "create",
+        "resolution": null,
+        "file": "content/slash-commands.md"
+      },
+      {
+        "type": "component",
+        "name": "content/team.md",
+        "action": "create",
+        "resolution": null,
+        "file": "content/team.md"
+      },
+      {
+        "type": "component",
+        "name": "content/templates.md",
+        "action": "create",
+        "resolution": null,
+        "file": "content/templates.md"
+      },
+      {
+        "type": "component",
+        "name": "content/verification.md",
+        "action": "create",
+        "resolution": null,
+        "file": "content/verification.md"
+      },
+      {
+        "type": "component",
+        "name": "content/versions.md",
+        "action": "create",
+        "resolution": null,
+        "file": "content/versions.md"
+      },
+      {
+        "type": "component",
+        "name": "content/why-specdrive.md",
+        "action": "create",
+        "resolution": null,
+        "file": "content/why-specdrive.md"
+      },
+      {
+        "type": "component",
+        "name": "tools/prerender/Cargo.lock",
+        "action": "create",
+        "resolution": null,
+        "file": "tools/prerender/Cargo.lock"
+      },
+      {
+        "type": "component",
+        "name": "tools/prerender/Cargo.toml",
+        "action": "create",
+        "resolution": null,
+        "file": "tools/prerender/Cargo.toml"
+      },
+      {
+        "type": "component",
+        "name": "tools/prerender/src/main.rs",
+        "action": "create",
+        "resolution": null,
+        "file": "tools/prerender/src/main.rs"
+      },
+      {
+        "type": "component",
+        "name": ".github/workflows/pages.yml",
+        "action": "create",
+        "resolution": null,
+        "file": ".github/workflows/pages.yml"
+      },
+      {
+        "type": "entity",
+        "name": "Page",
+        "action": "create",
+        "resolution": null,
+        "file": "src/model.rs"
+      },
+      {
+        "type": "field",
+        "entity": "Page",
+        "name": "section",
+        "fieldType": "string",
+        "action": "add",
+        "resolution": null,
+        "file": "src/model.rs"
+      },
+      {
+        "type": "field",
+        "entity": "Page",
+        "name": "slug",
+        "fieldType": "string",
+        "action": "add",
+        "resolution": null,
+        "file": "src/model.rs"
+      },
+      {
+        "type": "field",
+        "entity": "Page",
+        "name": "title",
+        "fieldType": "string",
+        "action": "add",
+        "resolution": null,
+        "file": "src/model.rs"
+      },
+      {
+        "type": "field",
+        "entity": "Page",
+        "name": "description",
+        "fieldType": "string",
+        "action": "add",
+        "resolution": null,
+        "file": "src/model.rs"
+      },
+      {
+        "type": "field",
+        "entity": "Page",
+        "name": "lead",
+        "fieldType": "string",
+        "action": "add",
+        "resolution": null,
+        "file": "src/model.rs"
+      },
+      {
+        "type": "field",
+        "entity": "Page",
+        "name": "source",
+        "fieldType": "string",
+        "action": "add",
+        "resolution": null,
+        "file": "src/model.rs"
+      },
+      {
+        "type": "field",
+        "entity": "Page",
+        "name": "toc",
+        "fieldType": "Toc[]",
+        "action": "add",
+        "resolution": null,
+        "file": "src/model.rs"
+      },
+      {
+        "type": "field",
+        "entity": "Page",
+        "name": "body",
+        "fieldType": "string",
+        "action": "add",
+        "resolution": null,
+        "file": "src/model.rs"
+      },
+      {
+        "type": "entity",
+        "name": "Toc",
+        "action": "create",
+        "resolution": null,
+        "file": "src/model.rs"
+      },
+      {
+        "type": "field",
+        "entity": "Toc",
+        "name": "level",
+        "fieldType": "number",
+        "action": "add",
+        "resolution": null,
+        "file": "src/model.rs"
+      },
+      {
+        "type": "field",
+        "entity": "Toc",
+        "name": "text",
+        "fieldType": "string",
+        "action": "add",
+        "resolution": null,
+        "file": "src/model.rs"
+      },
+      {
+        "type": "field",
+        "entity": "Toc",
+        "name": "anchor",
+        "fieldType": "string",
+        "action": "add",
+        "resolution": null,
+        "file": "src/model.rs"
+      },
+      {
+        "type": "entity",
+        "name": "NavItem",
+        "action": "create",
+        "resolution": null,
+        "file": "build.rs"
+      },
+      {
+        "type": "field",
+        "entity": "NavItem",
+        "name": "section",
+        "fieldType": "string",
+        "action": "add",
+        "resolution": null,
+        "file": "src/model.rs"
+      },
+      {
+        "type": "field",
+        "entity": "NavItem",
+        "name": "section_title",
+        "fieldType": "string",
+        "action": "add",
+        "resolution": null,
+        "file": "src/model.rs"
+      },
+      {
+        "type": "field",
+        "entity": "NavItem",
+        "name": "title",
+        "fieldType": "string",
+        "action": "add",
+        "resolution": null,
+        "file": "build.rs"
+      },
+      {
+        "type": "field",
+        "entity": "NavItem",
+        "name": "slug",
+        "fieldType": "string",
+        "action": "add",
+        "resolution": null,
+        "file": "build.rs"
+      },
+      {
+        "type": "field",
+        "entity": "NavItem",
+        "name": "description",
+        "fieldType": "string",
+        "action": "add",
+        "resolution": null,
+        "file": "build.rs"
+      },
+      {
+        "type": "field",
+        "entity": "NavItem",
+        "name": "badge",
+        "fieldType": "string",
+        "action": "add",
+        "resolution": null,
+        "file": "build.rs"
+      },
+      {
+        "type": "entity",
+        "name": "SearchDoc",
+        "action": "create",
+        "resolution": null,
+        "file": "src/model.rs"
+      },
+      {
+        "type": "field",
+        "entity": "SearchDoc",
+        "name": "route",
+        "fieldType": "string",
+        "action": "add",
+        "resolution": null,
+        "file": "src/model.rs"
+      },
+      {
+        "type": "field",
+        "entity": "SearchDoc",
+        "name": "title",
+        "fieldType": "string",
+        "action": "add",
+        "resolution": null,
+        "file": "src/model.rs"
+      },
+      {
+        "type": "field",
+        "entity": "SearchDoc",
+        "name": "section",
+        "fieldType": "string",
+        "action": "add",
+        "resolution": null,
+        "file": "src/model.rs"
+      },
+      {
+        "type": "field",
+        "entity": "SearchDoc",
+        "name": "body",
+        "fieldType": "string",
+        "action": "add",
+        "resolution": null,
+        "file": "src/model.rs"
+      },
+      {
+        "type": "entity",
+        "name": "Group",
+        "action": "create",
+        "resolution": null,
+        "file": "src/model.rs"
+      },
+      {
+        "type": "field",
+        "entity": "Group",
+        "name": "id",
+        "fieldType": "string",
+        "action": "add",
+        "resolution": null,
+        "file": "src/model.rs"
+      },
+      {
+        "type": "field",
+        "entity": "Group",
+        "name": "label",
+        "fieldType": "string",
+        "action": "add",
+        "resolution": null,
+        "file": "src/model.rs"
+      },
+      {
+        "type": "field",
+        "entity": "Group",
+        "name": "nav",
+        "fieldType": "string",
+        "action": "add",
+        "resolution": null,
+        "file": "src/model.rs"
+      },
+      {
+        "type": "dependency",
+        "name": "dioxus",
+        "action": "add",
+        "depType": "library",
+        "resolution": null
+      },
+      {
+        "type": "dependency",
+        "name": "dioxus-cli (dx)",
+        "action": "add",
+        "depType": "external",
+        "resolution": null,
+        "note": "external dependency; not manifest-verifiable"
+      },
+      {
+        "type": "dependency",
+        "name": "pulldown-cmark",
+        "action": "add",
+        "depType": "library",
+        "resolution": null
+      },
+      {
+        "type": "dependency",
+        "name": "syntect",
+        "action": "add",
+        "depType": "library",
+        "resolution": null
+      },
+      {
+        "type": "dependency",
+        "name": "serde",
+        "action": "add",
+        "depType": "library",
+        "resolution": null
+      },
+      {
+        "type": "dependency",
+        "name": "serde_json",
+        "action": "add",
+        "depType": "library",
+        "resolution": null
+      },
+      {
+        "type": "dependency",
+        "name": "web-sys",
+        "action": "add",
+        "depType": "library",
+        "resolution": null
+      },
+      {
+        "type": "dependency",
+        "name": "GitHub Pages",
+        "action": "add",
+        "depType": "external",
+        "resolution": null,
+        "note": "external dependency; not manifest-verifiable"
+      },
+      {
+        "type": "dependency",
+        "name": "SpecDrive reference checkout",
+        "action": "add",
+        "depType": "internal",
+        "resolution": null,
+        "note": "internal dependency; not manifest-verifiable"
+      }
+    ],
+    "missing": [],
+    "renamed": [],
+    "extra": [],
+    "withdrawn": []
+  }
+}

@@ -149,13 +149,13 @@ Depends on: P3, P4
 ## P6: Design parity with the approved prototype
 
 - [x] **T6.1** Add the design-token sheet and self-host the type
-  Create `assets/tokens.css` with the design's colour, radius, spacing, and type scale for both themes; add Inter and JetBrains Mono woff2 subsets under `assets/fonts/`; remove literal colours and the external font reference from `assets/app.css` (FR-022, NFR-014, AC-038, AC-048).
+Extend `assets/app.css` with the design's colour, radius, spacing, and type scale as custom properties for both themes, including the indigo accent and the 4.5:1 body-text contrast; self-host Inter and JetBrains Mono woff2 subsets under `assets/fonts/` and drop the external font reference (FR-022, NFR-014, AC-038, AC-048).
 - [x] **T6.2** Build the top bar
-  `src/components/topbar.rs`: brand, Docs chip, Learn/Reference/Operations links with active state from the current route, search trigger, theme control, and GitHub/npm links; wire it into the shell (FR-021, AC-036).
+Extend the inline top bar in `src/main.rs`: brand, Docs chip, Learn to getting-started, Reference to workflow and reference, Operations to governance and guides with the active section derived from the current route, search trigger, theme control, and GitHub/npm links (FR-021, AC-036).
 - [x] **T6.3** Add the reading-progress indicator
-  `src/components/progress.rs`: a 2 px scroll-linked bar, aria-hidden, pointer-events none, static under reduced motion (FR-021, NFR-013, AC-037).
+Extend the inline reading-progress bar in `src/main.rs`: a 2 px scroll-linked bar, aria-hidden, pointer-events none, static under reduced motion (FR-021, NFR-013, AC-037).
 - [x] **T6.4** Render callouts, disclosures, task lists, and tables
-  `src/directives.rs`: parse `[!NOTE]`-style markers into callouts and `::: deepdive|challenge` into disclosures with answers present and `open`; wrap tables in a scroll container; style task-list checkboxes. Print a warning and fall back for unknown directives (FR-023, NFR-015, AC-039, AC-040, AC-042, EC-011, EC-012).
+Extend the directive pass in `build.rs`: parse `[!NOTE]`-style markers into callouts and `::: deepdive|challenge` into disclosures with answers present and `open`; wrap tables in a scroll container; style task-list checkboxes; print a warning and fall back for unknown directives (FR-019, AC-039, AC-042).
 - [x] **T6.5** Render tab groups
   Parse `::: tabs` / `:: tab` into an accessible tablist with arrow-key support; render every panel in order when JavaScript is unavailable (FR-023, NFR-013, NFR-015, AC-041).
 - [x] **T6.6** Add heading permalinks and TOC scroll spy

@@ -47,6 +47,83 @@
       "event": "gate_approved",
       "prevHash": "3cc5439507eeb9b90b989efcfb98d9133b3de1b7f7dc841740225872711a741c",
       "hash": "f49e96836db6fed3043b9dcfe8f26633607af72e77b1da388b4ae8c0a6503780"
+    },
+    {
+      "timestamp": "2026-12-03T18:33:05.218Z",
+      "actor": "kenule500",
+      "feature": "docs-site",
+      "version": "v1",
+      "gate": "planning",
+      "previousValue": "pending",
+      "delegated": false,
+      "event": "gate_approved",
+      "prevHash": "f49e96836db6fed3043b9dcfe8f26633607af72e77b1da388b4ae8c0a6503780",
+      "hash": "0788eaea1d5003b0af1d03e091c519219a2aea6bcaa3ee87bb00face7bcea7e7"
+    },
+    {
+      "timestamp": "2026-12-03T18:48:42.606Z",
+      "actor": "kenule500",
+      "feature": "implementation-roots",
+      "event": "feature_created",
+      "prevHash": "0788eaea1d5003b0af1d03e091c519219a2aea6bcaa3ee87bb00face7bcea7e7",
+      "hash": "9e4100471235b7a749cc13ef9f3ab6eaa9d71a7e4a08b864ca285614bd93daa2"
+    },
+    {
+      "timestamp": "2026-12-03T18:55:34.353Z",
+      "actor": "kenule500",
+      "feature": "implementation-roots",
+      "version": "v1",
+      "gate": "specification",
+      "previousValue": "pending",
+      "delegated": false,
+      "event": "gate_approved",
+      "prevHash": "9e4100471235b7a749cc13ef9f3ab6eaa9d71a7e4a08b864ca285614bd93daa2",
+      "hash": "f753c8db3d78083b24e4d79fb2599a8d1d2dca365dfa48dc04cb5b6769b8b41b"
+    },
+    {
+      "timestamp": "2026-12-03T19:14:39.792Z",
+      "actor": "kenule500",
+      "feature": "implementation-roots",
+      "version": "v1",
+      "gate": "planning",
+      "previousValue": "pending",
+      "delegated": false,
+      "event": "gate_approved",
+      "prevHash": "f753c8db3d78083b24e4d79fb2599a8d1d2dca365dfa48dc04cb5b6769b8b41b",
+      "hash": "0bdd5cb9a9b6b6d1e1c70701c7abaab340fc9f06097ebbbe370816f002afbf42"
+    },
+    {
+      "timestamp": "2026-12-03T20:31:45.961Z",
+      "actor": "kenule500",
+      "feature": "implementation-roots",
+      "version": "v1",
+      "exitCode": 0,
+      "failed": 0,
+      "event": "test_failed",
+      "prevHash": "0bdd5cb9a9b6b6d1e1c70701c7abaab340fc9f06097ebbbe370816f002afbf42",
+      "hash": "89c399ee8c241c510312c52018cc5c60cc500065588584a51b543b970d6b8423"
+    },
+    {
+      "timestamp": "2026-12-03T20:35:59.243Z",
+      "actor": "kenule500",
+      "feature": "implementation-roots",
+      "version": "v1",
+      "total": 191,
+      "durationMs": 163073,
+      "event": "test_passed",
+      "prevHash": "89c399ee8c241c510312c52018cc5c60cc500065588584a51b543b970d6b8423",
+      "hash": "e997701489deab9bea865c2d357d117ec245ac5d0dcd1a1c774eac85cf338f1d"
+    },
+    {
+      "timestamp": "2026-12-03T21:01:24.243Z",
+      "actor": "kenule500",
+      "feature": "implementation-roots",
+      "version": "v1",
+      "total": 192,
+      "durationMs": 88847,
+      "event": "test_passed",
+      "prevHash": "e997701489deab9bea865c2d357d117ec245ac5d0dcd1a1c774eac85cf338f1d",
+      "hash": "121b730551e08b61faa75858cbbf9ad6eb31ea5611bf42fd0faeae9ae347cb00"
     }
   ]
 }

@@ -1,0 +1,327 @@
+{
+  "feature": "implementation-roots",
+  "title": "Verify Implementation Roots",
+  "version": 1,
+  "overview": {
+    "problemStatement": "sdrive verify diffs a plan only against code beneath process.cwd() and only inside sixteen conventional folders, so a feature implemented in another repository (the docs site at ../SpecDrive-docs, which CON-107 keeps out of the package) is reported one hundred per cent missing and the implementation gate refuses on evidence nobody can produce. The same blind spot reports a root-level file the plan names exactly - build.rs, nav.json, README.md, .github/workflows/pages.yml - as missing even when it exists.",
+    "proposedSolution": "Let a plan declare architecture.implementationRoots, an optional array of repository-relative directories whose files satisfy its components, and walk each declared root naming candidates relative to it. Then match a component that names an existing file wherever it lives, and match a component that names an existing directory only when every scanned file beneath it is declared. Plans without roots keep today's behaviour exactly.",
+    "targetAudience": "Maintainers of features implemented in a sibling repository, and maintainers of ordinary features whose plans name root-level manifests, CI workflows, and documents.",
+    "assumptions": [
+      "plan.json is trusted governance input: it lives in .sdrive/governance/ and is validated by schemas/plan.schema.json before verify reads it.",
+      "A declared root is read, never written; verification stays a read-only pass over the tree.",
+      "The conventional scan under the project root is unchanged when no root is declared.",
+      "Node's fs and path are the whole toolkit; no runtime dependency is added (CON-204).",
+      "Report names stay slash-separated and relative, as they are today."
+    ],
+    "outOfScope": [
+      "Moving the documentation site or any other deliverable back into this repository (CON-107).",
+      "Scanning hidden folders (.github/, .sdrive/) by default; a plan names such files explicitly, and the existing-file rule matches them.",
+      "Rewriting the report schema or renaming its counters."
+    ]
+  },
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Verify a feature that ships in another repository",
+      "role": "a SpecDrive maintainer",
+      "want": "sdrive verify to check that repository",
+      "benefit": "the implementation gate rests on evidence the tool can actually produce.",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-001",
+          "text": "Given a plan declaring `architecture.implementationRoots` as `[\"../docs-app\"]` and that directory containing `src/main.rs`, when `sdrive verify <feature>` runs, then the `src/main.rs` component is reported matched with its file path and the report records the declared root."
+        },
+        {
+          "id": "AC-002",
+          "text": "Given the same plan, when verify runs in a terminal, then the scan line names the conventional roots and every declared root, and the matched count includes files found only inside a declared root."
+        },
+        {
+          "id": "AC-003",
+          "text": "Given a plan declaring a root that does not exist, when verify runs, then the report's status is `fail`, the output names that root, and the process exits with the drift code 7, the same code every failing verification returns."
+        },
+        {
+          "id": "AC-004",
+          "text": "Given a declared root containing a `node_modules/` directory with source files, when verify runs, then those files are neither matched nor reported extra."
+        },
+        {
+          "id": "AC-016",
+          "text": "Given a declared root whose files the plan does not name, when verify runs, then no scanned file under that root is reported extra unless the plan creates a file in the same folder."
+        }
+      ]
+    },
+    {
+      "id": "US-002",
+      "title": "Name root-level files and folders in a plan",
+      "role": "a SpecDrive maintainer",
+      "want": "any existing file or folder in the repository to be nameable in a plan",
+      "benefit": "the implementation gate rests on evidence the tool can actually produce.",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-005",
+          "text": "Given a component naming an existing repository file outside every scanned root - `build.rs`, `nav.json`, `README.md`, or `.github/workflows/pages.yml` - when verify runs, then the component is matched with that file's path."
+        },
+        {
+          "id": "AC-006",
+          "text": "Given a component naming a path that exists nowhere, when verify runs, then it stays in `missing` and the status is `fail`."
+        },
+        {
+          "id": "AC-007",
+          "text": "Given a component naming an existing directory whose scanned files are all named by other components, when verify runs, then the directory component is matched."
+        },
+        {
+          "id": "AC-008",
+          "text": "Given a component naming an existing directory that contains a scanned file no component names, when verify runs, then the directory component is reported missing and the output names the undeclared file."
+        },
+        {
+          "id": "AC-010",
+          "text": "Given a declared root that exists but whose files do not match the plan's component names, when verify runs, then those components are reported missing - a declared root never fabricates a match."
+        }
+      ]
+    },
+    {
+      "id": "US-003",
+      "title": "Keep existing plans honest and unchanged",
+      "role": "a SpecDrive maintainer",
+      "want": "the new rules to leave existing reports alone",
+      "benefit": "the implementation gate rests on evidence the tool can actually produce.",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-009",
+          "text": "Given a plan without `implementationRoots` and a project with conventional roots, when verify runs, then `matched`, `missing`, `renamed`, `extra`, `withdrawn`, the status, and the exit code are identical to the current implementation."
+        },
+        {
+          "id": "AC-011",
+          "text": "Given a plan with `implementationRoots`, when the report is written, then `summary` keeps its five counters and the declared roots are recorded in an additive field existing readers can ignore."
+        },
+        {
+          "id": "AC-014",
+          "text": "Given a declared root, when verify runs, then every file under it keeps its content and modification time."
+        },
+        {
+          "id": "AC-015",
+          "text": "Given a plan declaring the project root twice - as `.` and as `./` - when verify runs, then the project root is walked once and only through the conventional folders."
+        }
+      ]
+    },
+    {
+      "id": "US-004",
+      "title": "Document and validate the new plan field",
+      "role": "a SpecDrive maintainer",
+      "want": "the field and both matching rules written down",
+      "benefit": "the implementation gate rests on evidence the tool can actually produce.",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-012",
+          "text": "Given `plan.json` whose `implementationRoots` contains an empty string or an absolute path, when `sdrive validate` runs, then validation fails and names `implementationRoots`."
+        },
+        {
+          "id": "AC-013",
+          "text": "Given the shipped documentation, when `npm run docs:check` runs, then it passes and the verify documentation describes the field, the existing-file rule, and the directory rule."
+        }
+      ]
+    }
+  ],
+  "functionalRequirements": [
+    {
+      "id": "FR-001",
+      "text": "plan.json MUST accept an optional architecture.implementationRoots array of repository-relative directory paths, and sdrive verify MUST resolve every entry against the project root.",
+      "linkedAcceptanceCriteria": [
+        "AC-001",
+        "AC-002"
+      ]
+    },
+    {
+      "id": "FR-002",
+      "text": "Verify MUST walk every declared root recursively, honour the existing IGNORED_DIRS and IGNORED_FILES sets, keep the existing code-extension filter, and name each candidate relative to its declared root.",
+      "linkedAcceptanceCriteria": [
+        "AC-002",
+        "AC-004"
+      ]
+    },
+    {
+      "id": "FR-003",
+      "text": "Verify MUST NOT follow directory symlinks while walking a declared root, so a link cycle cannot hang the run.",
+      "linkedAcceptanceCriteria": [
+        "AC-004"
+      ]
+    },
+    {
+      "id": "FR-004",
+      "text": "A declared root that resolves to the project root MUST be scanned exactly as the conventional scan scans it, not walked a second time.",
+      "linkedAcceptanceCriteria": [
+        "AC-015"
+      ]
+    },
+    {
+      "id": "FR-005",
+      "text": "A declared root that is missing, unreadable, or not a directory MUST fail the run and name the root, rather than being skipped.",
+      "linkedAcceptanceCriteria": [
+        "AC-003"
+      ]
+    },
+    {
+      "id": "FR-006",
+      "text": "A component MUST match when its name, resolved against the project root, is an existing file.",
+      "linkedAcceptanceCriteria": [
+        "AC-005",
+        "AC-006",
+        "AC-010"
+      ]
+    },
+    {
+      "id": "FR-007",
+      "text": "A component naming an existing directory MUST match only when every scanned file inside that directory is named by another component of the same plan.",
+      "linkedAcceptanceCriteria": [
+        "AC-007",
+        "AC-008"
+      ]
+    },
+    {
+      "id": "FR-008",
+      "text": "Extra detection MUST keep its current rule - only files inside a folder the plan creates are candidates - so files under a declared root do not flood the report.",
+      "linkedAcceptanceCriteria": [
+        "AC-016"
+      ]
+    },
+    {
+      "id": "FR-009",
+      "text": "The console scan line MUST name the conventional roots and every declared root.",
+      "linkedAcceptanceCriteria": [
+        "AC-002"
+      ]
+    },
+    {
+      "id": "FR-010",
+      "text": "schemas/plan.schema.json MUST document architecture.implementationRoots and reject empty and absolute entries.",
+      "linkedAcceptanceCriteria": [
+        "AC-012"
+      ]
+    },
+    {
+      "id": "FR-011",
+      "text": "docs/commands.md and the README MUST describe the field and both matching rules.",
+      "linkedAcceptanceCriteria": [
+        "AC-013"
+      ]
+    }
+  ],
+  "nonFunctionalRequirements": [
+    {
+      "id": "NFR-001",
+      "text": "Verification MUST remain read-only: no file under a declared root may be created, modified, or deleted.",
+      "linkedAcceptanceCriteria": [
+        "AC-014"
+      ]
+    },
+    {
+      "id": "NFR-002",
+      "text": "The change MUST NOT add a runtime dependency; it uses fs and path only (CON-204).",
+      "linkedAcceptanceCriteria": []
+    },
+    {
+      "id": "NFR-003",
+      "text": "The report MUST stay additive - summary keeps matched, missing, renamed, extra, and withdrawn, so the dashboard and the gate keep reading it unchanged.",
+      "linkedAcceptanceCriteria": [
+        "AC-011"
+      ]
+    },
+    {
+      "id": "NFR-004",
+      "text": "Exit codes MUST stay 1 for fail and 0 otherwise, and documented exit codes MUST stay accurate (CON-203).",
+      "linkedAcceptanceCriteria": [
+        "AC-003",
+        "AC-009"
+      ]
+    },
+    {
+      "id": "NFR-005",
+      "text": "Declaring N roots MUST NOT walk any root twice, and the walk MUST stay linear in the number of files.",
+      "linkedAcceptanceCriteria": [
+        "AC-015"
+      ]
+    },
+    {
+      "id": "NFR-006",
+      "text": "A plan that declares no root MUST produce the same counts and the same status as the current implementation (CON-601 regression floor).",
+      "linkedAcceptanceCriteria": [
+        "AC-009"
+      ]
+    }
+  ],
+  "edgeCases": [
+    {
+      "id": "EC-001",
+      "description": "A declared root equal to the project root.",
+      "expectedBehavior": "Treated as the conventional scan, with no second walk and no extra flood."
+    },
+    {
+      "id": "EC-002",
+      "description": "Duplicate or nested declared roots.",
+      "expectedBehavior": "Each real directory is walked once."
+    },
+    {
+      "id": "EC-003",
+      "description": "A declared root that points at a file.",
+      "expectedBehavior": "Failure naming the root."
+    },
+    {
+      "id": "EC-004",
+      "description": "Windows separators in the field (..\\SpecDrive-docs).",
+      "expectedBehavior": "Normalized, and report names stay slash-separated."
+    },
+    {
+      "id": "EC-005",
+      "description": "A component named as a project-relative path (../SpecDrive-docs/src/main.rs).",
+      "expectedBehavior": "Matched by the existing-file rule."
+    },
+    {
+      "id": "EC-006",
+      "description": "A component using a brace glob while roots are declared.",
+      "expectedBehavior": "The glob still expands and matches as it does today."
+    },
+    {
+      "id": "EC-007",
+      "description": "A plan declaring roots and no components.",
+      "expectedBehavior": "The existing empty-diff rule applies - status warn, never pass."
+    }
+  ],
+  "dependencies": [
+    {
+      "name": "scripts/lib/resolution.js",
+      "type": "internal",
+      "notes": "isResolved/resolutionOf decide whether a plan item is withdrawn; declared roots must not change that."
+    },
+    {
+      "name": "scripts/lib/governance-paths.js",
+      "type": "internal",
+      "notes": "Locates the plan and the report inside the version folder."
+    },
+    {
+      "name": "scripts/verify.js",
+      "type": "internal",
+      "notes": "The existing scan, diff, and report pipeline that the change extends."
+    },
+    {
+      "name": "test/helpers/sandbox.js",
+      "type": "internal",
+      "notes": "Every new test builds a throwaway project there."
+    }
+  ],
+  "risks": [
+    {
+      "id": "RISK-001",
+      "description": "A plan could declare a root outside the checkout and make verify read unrelated trees.",
+      "mitigation": "Verification stays read-only, the schema documents the intent, and the plan itself is a review-gated artifact (CON-604)."
+    },
+    {
+      "id": "RISK-002",
+      "description": "The directory rule could turn previously passing plans into failures if one names an existing folder with an undeclared file.",
+      "mitigation": "The rule only fires for components that name an existing directory; everything else keeps today's semantics, and the regression fixture pins that."
+    },
+    {
+      "id": "RISK-003",
+      "description": "Two declared roots may contain the same relative name.",
+      "mitigation": "Roots are walked in declaration order and the first match wins; the report records the file path actually matched."
+    }
+  ]
+}

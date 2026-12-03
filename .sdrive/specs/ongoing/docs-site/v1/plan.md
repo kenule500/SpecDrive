@@ -5,20 +5,19 @@
 A static, pre-rendered documentation site built with Dioxus 0.7 and its first-party router, living in its own repository (../SpecDrive-docs) beside the Node CLI package. A build-time Rust pipeline reads the navigation manifest, pulls Markdown from content/ (pages written here) and docs/ (the package repository's canonical docs) through a resolved SpecDrive checkout, and emits one HTML document per route plus a JSON search index, a sitemap, and a generated Rust content module. The app hydrates on the client for search, theme switching, the mobile drawer, copy buttons, and scroll-spy. Nothing is fetched at runtime and no server is required.
 
 ```text
-specdrive-docs/                  # standalone repository, no npm package
-├── Cargo.toml            # dioxus 0.7 (router, fullstack), pulldown-cmark, syntect, serde, walkdir
-├── Dioxus.toml           # app name SpecDrive Docs, out_dir dist
-├── rust-toolchain.toml   # pinned stable toolchain
+SpecDrive-docs/ # standalone repository, no npm package
+├── Cargo.toml # dioxus 0.7 (router, fullstack), build-time pulldown-cmark, syntect, serde, walkdir
+├── Dioxus.toml # app name SpecDrive Docs, out_dir dist
+├── rust-toolchain.toml # Rust 1.100.1 pinned for the build
 ├── Cargo.lock
-├── build.rs              # reference checkout -> Markdown -> HTML, TOC, search, coverage
-├── nav.json              # sections -> pages -> sources (content/ or checkout docs/)
-├── assets/               # tokens.css, prose.css, app.css, theme-boot.js, logo.png
-├── content/              # pages written here (quickstart walkthrough, FAQ)
-└── src/
-    ├── main.rs           # Router, routes, ServeConfig SSG
-    ├── components/       # shell, sidebar, toc, search, code, breadcrumbs
-    ├── search.rs         # index model, ranking, query normalisation
-    └── theme.rs          # theme resolution and persistence
+├── build.rs # reference checkout -> Markdown, directives, TOC, search, coverage
+├── nav.json # sections -> pages -> sources (content/ or checkout docs/)
+├── assets/ # app.css (tokens + prose), site.js (theme, search, copy, drawer, scroll spy), fonts/, images/
+├── content/ # pages written here (getting started, governance, operations, reference guides)
+├── src/model.rs # Page, Toc, NavItem, SearchDoc, Group — the data model the build fills
+├── src/main.rs # router, shell, landing, docs page, 404, inline components
+├── tools/prerender/ # fullstack server -> one index.html per route, sitemap.xml, robots.txt
+└── .github/workflows/pages.yml # build, coverage and payload checks, Pages deploy
 ```
 
 The build input is the SpecDrive checkout at `SDRIVE_SRC` (default `../SpecDrive`); CI checks it out beside the site.
@@ -57,7 +56,7 @@ Server-rendered HTML is the source of truth: no client-side Markdown parser ship
 ## 5. Search, theme, responsive
 
 - Search: build-time documents (slug, title, section, body, headings) and an in-memory ranker; modal opened by Ctrl/Cmd+K, focus-trapped, arrow/enter navigation, no-results state (FR-008, NFR-002).
-- Theme: `theme-boot.js` sets the class before paint from localStorage; toggle offers light/dark/system (FR-010).
+- Theme: an inline boot script in the document head sets the class before paint from localStorage; the toggle offers light/dark/system (FR-010).
 - Responsive: sidebar becomes a labelled drawer under 768 px with focus return; content column caps at ~72ch (FR-011).
 - Scroll-spy uses IntersectionObserver; reduced-motion disables smooth scrolling (FR-012).
 
@@ -101,31 +100,27 @@ The build fails naming the missing item, so a page cannot silently disappear (FR
 
 ## 10. Data model and flow
 
-Build time: resolve SDRIVE_SRC -> verify inputs -> nav.json -> resolve sources in content/ and the checkout -> parse frontmatter and Markdown -> escape raw HTML -> pulldown-cmark HTML -> heading slugs and TOC -> syntect highlighting -> page records, search documents, sitemap -> generated Rust module and static HTML routes. Runtime: initial HTML is served and hydrated; the client resolves the theme from localStorage before paint, wires search, copy, drawer, and scroll-spy, and never fetches content.
+Build time: resolve SDRIVE_SRC -> verify inputs -> nav.json -> resolve sources in content/ and the checkout -> parse frontmatter and Markdown -> escape raw HTML -> pulldown-cmark HTML -> heading slugs and TOC -> syntect highlighting -> page records, search documents, sitemap -> generated Rust values over the `src/model.rs` types and static HTML routes. Runtime: initial HTML is served and hydrated; the client resolves the theme from localStorage before paint, wires search, copy, drawer, and scroll-spy, and never fetches content.
 
-- **DocPage** (create): slug:string, title:string, description:string, section:string, sourcePath:string, bodyHtml:string, headings:TocEntry[], order:number
-- **TocEntry** (create): anchor:string, text:string, level:number
-- **NavSection** (create): id:string, title:string, order:number, items:NavItem[]
-- **NavItem** (create): title:string, slug:string, source:string, description:string
-- **SearchDoc** (create): slug:string, title:string, section:string, body:string, headings:string[]
-- **SiteMeta** (create): docsVersion:string, sourceCommit:string, generatedAt:string, basePath:string
-- **SourceCheckout** (create): resolvedPath:string, commit:string, packageVersion:string
+- **Page** (create): section:string, slug:string, title:string, description:string, lead:string, source:string, toc:Toc[], body:string
+- **Toc** (create): level:number, text:string, anchor:string
+- **NavItem** (create): section:string, section_title:string, title:string, slug:string, description:string, badge:string
+- **SearchDoc** (create): route:string, title:string, section:string, body:string
+- **Group** (create): id:string, label:string, nav:string
 
 ## 11. Dependencies
 
 | Dependency | Type | Action | Notes |
 |------------|------|--------|-------|
 | `dioxus` | library | add | 0.7.x, features: router, fullstack for SSG; pinned in Cargo.toml. skill: dioxus |
-| `dioxus-cli (dx)` | library | add | Build/serve tooling, installed in CI and pinned to the Dioxus version. skill: dioxus-cli |
+| `dioxus-cli (dx)` | external | add | Build/serve tooling installed in CI and pinned to the Dioxus version; not a crate dependency of the site. skill: dioxus-cli |
 | `pulldown-cmark` | library | add | Build-time Markdown to HTML; raw HTML escaped by policy. |
 | `syntect` | library | add | Build-time syntax highlighting, no client-side highlighter. |
 | `serde` | library | add | Nav manifest and generated content deserialisation. |
 | `serde_json` | library | add | Nav manifest, search index, and package.json version read. |
-| `walkdir` | library | add | Content discovery during the build. |
-| `web-sys` | library | add | localStorage for the theme choice and scrollIntoView for anchors. |
+| `web-sys` | library | add | localStorage for the theme choice and scrollIntoView for anchors; declared under the wasm32 target table so the parser reads target-specific dependency sections too. |
 | `GitHub Pages` | external | add | Static host via Actions deploy-pages; HTTPS enforced. |
 | `SpecDrive reference checkout` | internal | add | docs/*.md, README.md, commands/manifest.json, src/index.js, package.json, logo.png read at build time; SDRIVE_SRC selects it. |
-| `logo.png (existing)` | internal | add | Copied once into the docs repository as a brand asset; page text is never copied. |
 
 ## 12. Risks and sequencing
 
@@ -139,20 +134,20 @@ Build time: resolve SDRIVE_SRC -> verify inputs -> nav.json -> resolve sources i
 
 ## 13. Documentation shell
 
-The approved design (specdrive.html) puts a product-grade shell around the prose: a sticky top bar, a reading-progress line, and one token system. Today the site has a plain header with search and theme only, so this section adds the missing chrome and replaces the ad-hoc colours with tokens.
+The approved design (specdrive.html) puts a product-grade shell around the prose: a sticky top bar, a reading-progress line, and one token system. The shell lives in `src/main.rs` as inline components and in `assets/app.css` as tokens, so the design ships without a module tree the single-crate app does not need.
 
-- **Top bar** (`src/components/topbar.rs`, create): brand mark, a "Docs" chip, three section links (Learn → getting-started, Reference → workflow/reference, Operations → governance/guides) with the active section derived from the current route, the search trigger, the theme control, and GitHub/npm links. Keyboard order: brand, sections, search, theme, external links.
-- **Reading progress** (`src/components/progress.rs`, create): a 2 px bar fixed above the top bar, width driven by `scrollY / (scrollHeight - innerHeight)`, `aria-hidden`, `pointer-events: none`, and frozen under `prefers-reduced-motion`.
-- **Tokens** (`assets/tokens.css`, create): the design's colour, radius, spacing, and type scale as custom properties with light and dark values, including the indigo accent and the 4.5:1 body-text contrast. `assets/app.css` (modify) consumes tokens and keeps no literal colours.
+- **Top bar** (inline `TopBar` in `src/main.rs`, modify): brand mark, a "Docs" chip, three section links (Learn to getting-started, Reference to workflow and reference, Operations to governance and guides) with the active section derived from the current route, the search trigger, the theme control, and GitHub/npm links. Keyboard order: brand, sections, search, theme, external links.
+- **Reading progress** (inline `ReadingProgress` in `src/main.rs`, modify): a 2 px bar fixed above the top bar, width driven by `scrollY / (scrollHeight - innerHeight)`, `aria-hidden`, `pointer-events: none`, and frozen under `prefers-reduced-motion`.
+- **Tokens** (`assets/app.css`, modify): the design's colour, radius, spacing, and type scale as custom properties with light and dark values, including the indigo accent and the 4.5:1 body-text contrast. No literal colours survive outside the token block.
 - **Type**: Inter and JetBrains Mono self-hosted as woff2 subsets under `assets/fonts/` with `font-display: swap` and a system fallback, because NFR-014 forbids the Google Fonts request the prototype makes.
 
 | Component | Action | Requirements |
 |-----------|--------|--------------|
-| `src/components/topbar.rs` | create | FR-021, AC-036 |
-| `src/components/progress.rs` | create | FR-021, AC-037 |
-| `assets/tokens.css` | create | FR-022, AC-038 |
+| top bar (inline `TopBar`, `src/main.rs`) | modify | FR-021, AC-036 |
+| reading progress (inline `ReadingProgress`, `src/main.rs`) | modify | FR-021, AC-037 |
+| `assets/app.css` token block | modify | FR-022, AC-038 |
 | `assets/fonts/` | create | NFR-014, AC-048 |
-| `assets/app.css`, `src/main.rs` | modify | FR-021, FR-022 |
+| `assets/app.css` layout styles | modify | FR-021, FR-022 |
 
 ## 14. Content components
 
@@ -164,15 +159,15 @@ Page text stays in Markdown (NFR-015), so every design component is a directive 
 - **Lists and tables**: task-list checkboxes keep their state, and each table is wrapped in a scroll container whose header stays visible (AC-042).
 - **Heading permalinks**: every heading gains an `h-anchor` control and a stable id; the TOC observes headings with `IntersectionObserver` to mark the current one and offers "Back to top" (AC-043).
 
-Directive parsing lives in `src/directives.rs` (create) so `build.rs` only orchestrates; `src/components/toc.rs` (modify) gains the scroll spy; `src/components/sidebar.rs` (modify) gains the drawer parity needed by the new top bar.
+Directive parsing lives in `build.rs` (modify) so no client-side Markdown parser ships; `assets/site.js` (modify) adds tab keyboard support and the TOC scroll spy; `src/main.rs` (modify) marks the active sidebar link with `aria-current` so the drawer and the rail agree.
 
 ## 15. Page footer and feedback
 
-The footer (`src/components/footer.rs`, modify) keeps prev/next and adds a "Was this page helpful?" control whose answer is stored locally and, when the reader chooses, turned into a prefilled GitHub issue — no third-party script, no network call (AC-044). "Edit this page" and "Report an issue" resolve from the page's `sourcePath` to `github.com/kenule500/SpecDrive/blob/main/...`, so a reader lands on the exact file.
+The footer (inline in `src/main.rs`, modify) keeps prev/next and adds a "Was this page helpful?" control whose answer is stored locally and, when the reader chooses, turned into a prefilled GitHub issue — no third-party script, no network call (AC-044). "Edit this page" and "Report an issue" resolve from the page's `sourcePath` to `github.com/kenule500/SpecDrive/blob/main/...`, so a reader lands on the exact file.
 
 ## 16. Code blocks and copy
 
-The existing highlighter output is wrapped in `<figure class="code">` with a `<figcaption>` naming the language or block title, and a copy control (`src/components/code_block.rs`, modify). Copy uses `navigator.clipboard.writeText` with an `execCommand` fallback, announces the result through an `aria-live` region, and never throws (AC-045, EC-013). The landing-page install chip (`src/routes/home.rs`, modify) copies its command in place (AC-046).
+`build.rs` wraps the highlighted output in `<figure class="code">` with a `<figcaption>` naming the language or block title and a copy control; `assets/site.js` (modify) copies with `navigator.clipboard.writeText` and an `execCommand` fallback, announces the result through an `aria-live` region, and never throws (AC-045, EC-013). The landing-page install chip (inline in `src/main.rs`, modify) copies its command in place (AC-046).
 
 ## 17. Security policy and first-party assets
 

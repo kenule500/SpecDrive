@@ -1,614 +1,614 @@
 {
-  "feature": "docs-site",
-  "version": 1,
-  "phases": [
+ "feature": "docs-site",
+ "version": 1,
+ "phases": [
+  {
+   "phaseId": "P1",
+   "name": "Content foundation and build pipeline",
+   "dependencies": [],
+   "tasks": [
     {
-      "phaseId": "P1",
-      "name": "Content foundation and build pipeline",
-      "dependencies": [],
-      "tasks": [
-        {
-          "id": "T1.1",
-          "title": "Scaffold the standalone docs repository and pin the toolchain",
-          "description": "Create ../SpecDrive-docs as its own git repository with Cargo.toml (dioxus 0.7 router and fullstack, build dependencies), Dioxus.toml, rust-toolchain.toml, a committed Cargo.lock, README, LICENSE, and .gitignore; no package.json and no npm publish path.",
-          "linkedRequirements": [
-            "FR-020",
-            "NFR-008"
-          ],
-          "linkedAcceptanceCriteria": [
-            "AC-030",
-            "AC-035"
-          ],
-          "completed": true
-        },
-        {
-          "id": "T1.2",
-          "title": "Define the navigation manifest and loader",
-          "description": "Add nav.json at the repository root (sections, order, titles, descriptions, source paths for content/ and the SpecDrive checkout, slugs) and a typed loader that rejects duplicate slugs and unknown sections.",
-          "linkedRequirements": [
-            "FR-002",
-            "NFR-007"
-          ],
-          "linkedAcceptanceCriteria": [
-            "AC-016"
-          ],
-          "completed": true
-        },
-        {
-          "id": "T1.3",
-          "title": "Resolve the SpecDrive reference checkout",
-          "description": "Read SDRIVE_SRC (default ../SpecDrive), verify docs/, README.md, commands/manifest.json, src/index.js, package.json, and logo.png exist, record the commit and package version, and fail naming the resolved path and the missing input.",
-          "linkedRequirements": [
-            "FR-016",
-            "NFR-007"
-          ],
-          "linkedAcceptanceCriteria": [
-            "AC-023",
-            "AC-031"
-          ],
-          "completed": true
-        },
-        {
-          "id": "T1.4",
-          "title": "Build the Markdown pipeline",
-          "description": "build.rs walks every nav source, parses optional frontmatter, renders Markdown with pulldown-cmark, derives heading slugs and each page's table of contents, writes the search documents, the sitemap, and a generated content module.",
-          "linkedRequirements": [
-            "FR-002",
-            "FR-003",
-            "FR-013",
-            "FR-016",
-            "FR-017",
-            "NFR-007"
-          ],
-          "linkedAcceptanceCriteria": [
-            "AC-002",
-            "AC-016",
-            "AC-017",
-            "AC-022"
-          ],
-          "completed": true
-        },
-        {
-          "id": "T1.5",
-          "title": "Escape untrusted markup and emit the CSP",
-          "description": "Configure the renderer to escape raw HTML and event attributes, add the unknown-language plain-text fallback, and inject the Content-Security-Policy and no-referrer meta elements into every page head.",
-          "linkedRequirements": [
-            "FR-019",
-            "NFR-004",
-            "NFR-009",
-            "NFR-010"
-          ],
-          "linkedAcceptanceCriteria": [
-            "AC-010",
-            "AC-025",
-            "AC-032"
-          ],
-          "completed": true
-        },
-        {
-          "id": "T1.6",
-          "title": "Highlight code at build time",
-          "description": "Run syntect over every fenced block and emit pre/code markup with token spans and a language class, keeping the client free of highlighting JavaScript.",
-          "linkedRequirements": [
-            "FR-009",
-            "NFR-001"
-          ],
-          "linkedAcceptanceCriteria": [
-            "AC-009"
-          ],
-          "completed": true
-        },
-        {
-          "id": "T1.7",
-          "title": "Enforce page coverage in the build",
-          "description": "Assert that every nav entry resolves, no Markdown page under content/ or docs/ is orphaned, and every CLI command and manifest slash command has a page; fail the build naming the missing item.",
-          "linkedRequirements": [
-            "FR-006",
-            "FR-007",
-            "FR-017",
-            "NFR-007"
-          ],
-          "linkedAcceptanceCriteria": [
-            "AC-007",
-            "AC-011",
-            "AC-017"
-          ],
-          "completed": true
-        }
-      ]
+     "id": "T1.1",
+     "title": "Scaffold the standalone docs repository and pin the toolchain",
+     "description": "Create ../SpecDrive-docs as its own git repository with Cargo.toml (dioxus 0.7 router and fullstack, build dependencies), Dioxus.toml, rust-toolchain.toml, a committed Cargo.lock, README, LICENSE, and .gitignore; no package.json and no npm publish path.",
+     "linkedRequirements": [
+      "FR-020",
+      "NFR-008"
+     ],
+     "linkedAcceptanceCriteria": [
+      "AC-030",
+      "AC-035"
+     ],
+     "completed": true
     },
     {
-      "phaseId": "P2",
-      "name": "App shell and navigation",
-      "dependencies": [
-        "P1"
-      ],
-      "tasks": [
-        {
-          "id": "T2.1",
-          "title": "Compose the app root, router, and SSG configuration",
-          "description": "Implement main.rs with the Routable enum (/ , /docs/:section/:slug, catch-all), the layout Outlet, ServeConfig incremental rendering, and a static_routes server function listing every route.",
-          "linkedRequirements": [
-            "FR-001",
-            "FR-013"
-          ],
-          "linkedAcceptanceCriteria": [
-            "AC-001",
-            "AC-022"
-          ],
-          "completed": true
-        },
-        {
-          "id": "T2.2",
-          "title": "Build the sidebar with a mobile drawer",
-          "description": "Sectioned sidebar with active-page highlighting, aria-current, collapsible sections, and a labelled drawer toggle below 768 px.",
-          "linkedRequirements": [
-            "FR-003",
-            "FR-011",
-            "NFR-003"
-          ],
-          "linkedAcceptanceCriteria": [
-            "AC-001",
-            "AC-018"
-          ],
-          "completed": false
-        },
-        {
-          "id": "T2.3",
-          "title": "Add the table of contents and deep-link restore",
-          "description": "Render the generated TOC with scroll-spy, smooth scrolling that accounts for the sticky header, and one-time hash restore after hydration.",
-          "linkedRequirements": [
-            "FR-003"
-          ],
-          "linkedAcceptanceCriteria": [
-            "AC-002"
-          ],
-          "completed": true
-        },
-        {
-          "id": "T2.4",
-          "title": "Add breadcrumbs, version badge, and previous/next",
-          "description": "Breadcrumb trail, the documentation version read from package.json at build time, and a prev/next footer that follows navigation order.",
-          "linkedRequirements": [
-            "FR-003",
-            "FR-018"
-          ],
-          "linkedAcceptanceCriteria": [
-            "AC-003",
-            "AC-031"
-          ],
-          "completed": true
-        },
-        {
-          "id": "T2.5",
-          "title": "Render a real 404",
-          "description": "Catch-all route with a search affordance and recovery links, emitted as 404.html so the static host answers with a 404 status.",
-          "linkedRequirements": [
-            "FR-014"
-          ],
-          "linkedAcceptanceCriteria": [
-            "AC-024"
-          ],
-          "completed": true
-        }
-      ]
+     "id": "T1.2",
+     "title": "Define the navigation manifest and loader",
+     "description": "Add nav.json at the repository root (sections, order, titles, descriptions, source paths for content/ and the SpecDrive checkout, slugs) and a typed loader that rejects duplicate slugs and unknown sections.",
+     "linkedRequirements": [
+      "FR-002",
+      "NFR-007"
+     ],
+     "linkedAcceptanceCriteria": [
+      "AC-016"
+     ],
+     "completed": true
     },
     {
-      "phaseId": "P3",
-      "name": "Reading experience",
-      "dependencies": [
-        "P1",
-        "P2"
-      ],
-      "tasks": [
-        {
-          "id": "T3.1",
-          "title": "Add copy-to-clipboard to code blocks",
-          "description": "A copy control per block using navigator.clipboard with a legacy fallback and an accessible live-region confirmation.",
-          "linkedRequirements": [
-            "FR-009"
-          ],
-          "linkedAcceptanceCriteria": [
-            "AC-009"
-          ],
-          "completed": false
-        },
-        {
-          "id": "T3.2",
-          "title": "Ship client-side search",
-          "description": "Build the index at build time and add the modal: Ctrl/Cmd+K, focus trap, ranked results with breadcrumb and snippet, arrow/enter navigation, a no-results state, and query trimming with a length cap.",
-          "linkedRequirements": [
-            "FR-008",
-            "NFR-002",
-            "NFR-010"
-          ],
-          "linkedAcceptanceCriteria": [
-            "AC-013",
-            "AC-014",
-            "AC-015",
-            "AC-028",
-            "AC-033"
-          ],
-          "completed": true
-        },
-        {
-          "id": "T3.3",
-          "title": "Theme system without a flash",
-          "description": "Light, dark, and system choices persisted in localStorage, an external pre-hydration boot script that is CSP-safe, and theme tokens for both modes.",
-          "linkedRequirements": [
-            "FR-010"
-          ],
-          "linkedAcceptanceCriteria": [
-            "AC-019"
-          ],
-          "completed": true
-        },
-        {
-          "id": "T3.4",
-          "title": "Design the landing page",
-          "description": "Hero, install command with copy, a CSS pipeline diagram, and entry cards to the quickstart, CLI reference, and governance guides.",
-          "linkedRequirements": [
-            "FR-004"
-          ],
-          "linkedAcceptanceCriteria": [
-            "AC-004"
-          ],
-          "completed": true
-        },
-        {
-          "id": "T3.5",
-          "title": "Build the design system and responsive CSS",
-          "description": "Tokens for colour, space, and type; prose styles; visible focus rings; breakpoints; reduced-motion handling; and a system font stack so no external font request exists.",
-          "linkedRequirements": [
-            "FR-011",
-            "FR-012",
-            "NFR-001",
-            "NFR-003"
-          ],
-          "linkedAcceptanceCriteria": [
-            "AC-018",
-            "AC-020",
-            "AC-027"
-          ],
-          "completed": true
-        }
-      ]
+     "id": "T1.3",
+     "title": "Resolve the SpecDrive reference checkout",
+     "description": "Read SDRIVE_SRC (default ../SpecDrive), verify docs/, README.md, commands/manifest.json, src/index.js, package.json, and logo.png exist, record the commit and package version, and fail naming the resolved path and the missing input.",
+     "linkedRequirements": [
+      "FR-016",
+      "NFR-007"
+     ],
+     "linkedAcceptanceCriteria": [
+      "AC-023",
+      "AC-031"
+     ],
+     "completed": true
     },
     {
-      "phaseId": "P4",
-      "name": "Content authoring",
-      "dependencies": [
-        "P2"
-      ],
-      "tasks": [
-        {
-          "id": "T4.1",
-          "title": "Write overview and architecture pages",
-          "description": "What SpecDrive is, the pipeline, what a governed feature looks like on disk, and the directory structure, sourced from README.md and the system reference.",
-          "linkedRequirements": [
-            "FR-016"
-          ],
-          "linkedAcceptanceCriteria": [
-            "AC-023"
-          ],
-          "completed": false
-        },
-        {
-          "id": "T4.2",
-          "title": "Write getting-started and the end-to-end quickstart",
-          "description": "Install, init, constitution, propose, approve, apply, test, review, and archive, with expected output and the resulting tree or gate state after every state change.",
-          "linkedRequirements": [
-            "FR-005"
-          ],
-          "linkedAcceptanceCriteria": [
-            "AC-005",
-            "AC-006"
-          ],
-          "completed": false
-        },
-        {
-          "id": "T4.3",
-          "title": "Write the CLI reference",
-          "description": "One section per registered command with purpose, usage, options, exit codes, and examples derived from docs/commands.md and the live --help output.",
-          "linkedRequirements": [
-            "FR-006"
-          ],
-          "linkedAcceptanceCriteria": [
-            "AC-007",
-            "AC-008"
-          ],
-          "completed": false
-        },
-        {
-          "id": "T4.4",
-          "title": "Write the slash-command and gate reference",
-          "description": "Every manifest command with its agent file, gates, validators, written artifacts, and permission rule.",
-          "linkedRequirements": [
-            "FR-007"
-          ],
-          "linkedAcceptanceCriteria": [
-            "AC-011",
-            "AC-012"
-          ],
-          "completed": false
-        },
-        {
-          "id": "T4.5",
-          "title": "Write governance deep dives",
-          "description": "Gates and approvals, traceability, schemas, versions and archive, evidence and review, and descoped work.",
-          "linkedRequirements": [
-            "FR-016"
-          ],
-          "linkedAcceptanceCriteria": [
-            "AC-023"
-          ],
-          "completed": false
-        },
-        {
-          "id": "T4.6",
-          "title": "Write the integration guides",
-          "description": "Groups and waves, worktrees, batch mode, migrations, the MCP server and tools, team and permissions, the dashboard, and CI integration.",
-          "linkedRequirements": [
-            "FR-016"
-          ],
-          "linkedAcceptanceCriteria": [
-            "AC-023"
-          ],
-          "completed": false
-        },
-        {
-          "id": "T4.7",
-          "title": "Wire navigation and docs reuse",
-          "description": "Map README and docs/*.md from the reference checkout into nav sections, add the new guide pages under content/, and confirm every page is reachable and no page text is duplicated.",
-          "linkedRequirements": [
-            "FR-002",
-            "FR-016",
-            "NFR-005",
-            "NFR-007"
-          ],
-          "linkedAcceptanceCriteria": [
-            "AC-016",
-            "AC-023",
-            "AC-026"
-          ],
-          "completed": false
-        }
-      ]
+     "id": "T1.4",
+     "title": "Build the Markdown pipeline",
+     "description": "build.rs walks every nav source, parses optional frontmatter, renders Markdown with pulldown-cmark, derives heading slugs and each page's table of contents, writes the search documents, the sitemap, and a generated content module.",
+     "linkedRequirements": [
+      "FR-002",
+      "FR-003",
+      "FR-013",
+      "FR-016",
+      "FR-017",
+      "NFR-007"
+     ],
+     "linkedAcceptanceCriteria": [
+      "AC-002",
+      "AC-016",
+      "AC-017",
+      "AC-022"
+     ],
+     "completed": true
     },
     {
-      "phaseId": "P5",
-      "name": "Quality and delivery",
-      "dependencies": [
-        "P3",
-        "P4"
-      ],
-      "tasks": [
-        {
-          "id": "T5.1",
-          "title": "Emit metadata, canonical URLs, sitemap, and robots",
-          "description": "Per-page title, description, canonical, and Open Graph tags; sitemap.xml and robots.txt; HTTPS-only URLs; and a check that every page carries the CSP meta element.",
-          "linkedRequirements": [
-            "FR-013",
-            "NFR-009",
-            "NFR-011"
-          ],
-          "linkedAcceptanceCriteria": [
-            "AC-022",
-            "AC-032",
-            "AC-034"
-          ],
-          "completed": true
-        },
-        {
-          "id": "T5.2",
-          "title": "Run the accessibility pass",
-          "description": "Landmarks, skip link, focus order, dialog semantics, contrast, and reduced motion, with an axe scan of five representative pages wired into CI.",
-          "linkedRequirements": [
-            "FR-012",
-            "NFR-003"
-          ],
-          "linkedAcceptanceCriteria": [
-            "AC-020"
-          ],
-          "completed": false
-        },
-        {
-          "id": "T5.3",
-          "title": "Harden no-JS and unknown-route behaviour",
-          "description": "Confirm the prerendered HTML carries content and working links without JavaScript, and that 404.html is emitted and served with a 404 status.",
-          "linkedRequirements": [
-            "FR-012",
-            "FR-014",
-            "NFR-005"
-          ],
-          "linkedAcceptanceCriteria": [
-            "AC-024",
-            "AC-026"
-          ],
-          "completed": false
-        },
-        {
-          "id": "T5.4",
-          "title": "Enforce the performance budget",
-          "description": "Measure initial compressed payload, LCP, and CLS on a representative page, then trim routes and features until the budget holds.",
-          "linkedRequirements": [
-            "NFR-001"
-          ],
-          "linkedAcceptanceCriteria": [
-            "AC-027"
-          ],
-          "completed": false
-        },
-        {
-          "id": "T5.5",
-          "title": "Add the Pages build-and-deploy workflow",
-          "description": "A GitHub Actions job in the docs repository that checks out SpecDrive at the pinned ref into _reference/SpecDrive, installs pinned Rust and dx, caches cargo and dx, runs the build and coverage checks, keeps the build under three minutes, then uploads and deploys the Pages artifact.",
-          "linkedRequirements": [
-            "FR-015",
-            "NFR-006"
-          ],
-          "linkedAcceptanceCriteria": [
-            "AC-021",
-            "AC-029"
-          ],
-          "completed": true
-        },
-        {
-          "id": "T5.6",
-          "title": "Link the site from the package README",
-          "description": "Add the published site URL to the specdrive-cli README, keep docs/*.md as the canonical sources, and confirm npm pack --dry-run contains no site files.",
-          "linkedRequirements": [
-            "FR-020"
-          ],
-          "linkedAcceptanceCriteria": [
-            "AC-035"
-          ],
-          "completed": false
-        }
-      ]
+     "id": "T1.5",
+     "title": "Escape untrusted markup and emit the CSP",
+     "description": "Configure the renderer to escape raw HTML and event attributes, add the unknown-language plain-text fallback, and inject the Content-Security-Policy and no-referrer meta elements into every page head.",
+     "linkedRequirements": [
+      "FR-019",
+      "NFR-004",
+      "NFR-009",
+      "NFR-010"
+     ],
+     "linkedAcceptanceCriteria": [
+      "AC-010",
+      "AC-025",
+      "AC-032"
+     ],
+     "completed": true
     },
     {
-      "phaseId": "P6",
-      "name": "Design parity with the approved prototype",
-      "dependencies": [
-        "P3",
-        "P4"
-      ],
-      "tasks": [
-        {
-          "id": "T6.1",
-          "title": "Add the design-token sheet and self-host the type",
-          "description": "Create assets/tokens.css with the design colour, radius, spacing, and type scale for both themes; add Inter and JetBrains Mono woff2 subsets under assets/fonts/; remove literal colours and the external font reference from assets/app.css.",
-          "linkedRequirements": [
-            "FR-022",
-            "NFR-014"
-          ],
-          "linkedAcceptanceCriteria": [
-            "AC-038",
-            "AC-048"
-          ],
-          "completed": true
-        },
-        {
-          "id": "T6.2",
-          "title": "Build the top bar",
-          "description": "src/components/topbar.rs: brand, Docs chip, Learn/Reference/Operations links with active state from the current route, search trigger, theme control, and GitHub/npm links; wire it into the shell.",
-          "linkedRequirements": [
-            "FR-021"
-          ],
-          "linkedAcceptanceCriteria": [
-            "AC-036"
-          ],
-          "completed": true
-        },
-        {
-          "id": "T6.3",
-          "title": "Add the reading-progress indicator",
-          "description": "src/components/progress.rs: a 2 px scroll-linked bar, aria-hidden, pointer-events none, static under reduced motion.",
-          "linkedRequirements": [
-            "FR-021",
-            "NFR-013"
-          ],
-          "linkedAcceptanceCriteria": [
-            "AC-037"
-          ],
-          "completed": true
-        },
-        {
-          "id": "T6.4",
-          "title": "Render callouts, disclosures, task lists, and tables",
-          "description": "src/directives.rs: parse [!NOTE]-style markers into callouts and ::: deepdive|challenge into disclosures with answers present and open; wrap tables in a scroll container; style task-list checkboxes. Print a warning and fall back for unknown directives.",
-          "linkedRequirements": [
-            "FR-023",
-            "NFR-015"
-          ],
-          "linkedAcceptanceCriteria": [
-            "AC-039",
-            "AC-040",
-            "AC-042"
-          ],
-          "completed": true
-        },
-        {
-          "id": "T6.5",
-          "title": "Render tab groups",
-          "description": "Parse ::: tabs and :: tab into an accessible tablist with arrow-key support; render every panel in order when JavaScript is unavailable.",
-          "linkedRequirements": [
-            "FR-023",
-            "NFR-013",
-            "NFR-015"
-          ],
-          "linkedAcceptanceCriteria": [
-            "AC-041"
-          ],
-          "completed": true
-        },
-        {
-          "id": "T6.6",
-          "title": "Add heading permalinks and TOC scroll spy",
-          "description": "Give each heading a stable id and an h-anchor control; observe headings with IntersectionObserver to mark the current TOC entry; add Back to top.",
-          "linkedRequirements": [
-            "FR-024"
-          ],
-          "linkedAcceptanceCriteria": [
-            "AC-043"
-          ],
-          "completed": true
-        },
-        {
-          "id": "T6.7",
-          "title": "Extend the page footer",
-          "description": "Add the Was this page helpful control and Edit this page / Report an issue links resolved from the page source path, keeping prev/next.",
-          "linkedRequirements": [
-            "FR-025"
-          ],
-          "linkedAcceptanceCriteria": [
-            "AC-044"
-          ],
-          "completed": true
-        },
-        {
-          "id": "T6.8",
-          "title": "Caption code blocks and copy from them",
-          "description": "Wrap highlighted output in a captioned figure with a copy control and an aria-live confirmation, with an execCommand fallback; copy the install chip command in place.",
-          "linkedRequirements": [
-            "FR-026"
-          ],
-          "linkedAcceptanceCriteria": [
-            "AC-045",
-            "AC-046"
-          ],
-          "completed": true
-        },
-        {
-          "id": "T6.9",
-          "title": "Document and enforce the CSP",
-          "description": "Keep the shipped policy, record each allowance and its reason in the README, and fail the build when a page lacks the meta policy.",
-          "linkedRequirements": [
-            "FR-027",
-            "NFR-012"
-          ],
-          "linkedAcceptanceCriteria": [
-            "AC-047",
-            "AC-048"
-          ],
-          "completed": true
-        },
-        {
-          "id": "T6.10",
-          "title": "Guard the directive syntax",
-          "description": "Extend the nav and source guard so a malformed directive fails the build with file and line, and document the four directive forms for authors.",
-          "linkedRequirements": [
-            "NFR-015"
-          ],
-          "linkedAcceptanceCriteria": [
-            "AC-039",
-            "AC-040",
-            "AC-041"
-          ],
-          "completed": true
-        }
-      ]
+     "id": "T1.6",
+     "title": "Highlight code at build time",
+     "description": "Run syntect over every fenced block and emit pre/code markup with token spans and a language class, keeping the client free of highlighting JavaScript.",
+     "linkedRequirements": [
+      "FR-009",
+      "NFR-001"
+     ],
+     "linkedAcceptanceCriteria": [
+      "AC-009"
+     ],
+     "completed": true
+    },
+    {
+     "id": "T1.7",
+     "title": "Enforce page coverage in the build",
+     "description": "Assert that every nav entry resolves, no Markdown page under content/ or docs/ is orphaned, and every CLI command and manifest slash command has a page; fail the build naming the missing item.",
+     "linkedRequirements": [
+      "FR-006",
+      "FR-007",
+      "FR-017",
+      "NFR-007"
+     ],
+     "linkedAcceptanceCriteria": [
+      "AC-007",
+      "AC-011",
+      "AC-017"
+     ],
+     "completed": true
     }
-  ]
+   ]
+  },
+  {
+   "phaseId": "P2",
+   "name": "App shell and navigation",
+   "dependencies": [
+    "P1"
+   ],
+   "tasks": [
+    {
+     "id": "T2.1",
+     "title": "Compose the app root, router, and SSG configuration",
+     "description": "Implement main.rs with the Routable enum (/ , /docs/:section/:slug, catch-all), the layout Outlet, ServeConfig incremental rendering, and a static_routes server function listing every route.",
+     "linkedRequirements": [
+      "FR-001",
+      "FR-013"
+     ],
+     "linkedAcceptanceCriteria": [
+      "AC-001",
+      "AC-022"
+     ],
+     "completed": true
+    },
+    {
+     "id": "T2.2",
+     "title": "Build the sidebar with a mobile drawer",
+     "description": "Sectioned sidebar with active-page highlighting, aria-current, collapsible sections, and a labelled drawer toggle below 768 px.",
+     "linkedRequirements": [
+      "FR-003",
+      "FR-011",
+      "NFR-003"
+     ],
+     "linkedAcceptanceCriteria": [
+      "AC-001",
+      "AC-018"
+     ],
+     "completed": false
+    },
+    {
+     "id": "T2.3",
+     "title": "Add the table of contents and deep-link restore",
+     "description": "Render the generated TOC with scroll-spy, smooth scrolling that accounts for the sticky header, and one-time hash restore after hydration.",
+     "linkedRequirements": [
+      "FR-003"
+     ],
+     "linkedAcceptanceCriteria": [
+      "AC-002"
+     ],
+     "completed": true
+    },
+    {
+     "id": "T2.4",
+     "title": "Add breadcrumbs, version badge, and previous/next",
+     "description": "Breadcrumb trail, the documentation version read from package.json at build time, and a prev/next footer that follows navigation order.",
+     "linkedRequirements": [
+      "FR-003",
+      "FR-018"
+     ],
+     "linkedAcceptanceCriteria": [
+      "AC-003",
+      "AC-031"
+     ],
+     "completed": true
+    },
+    {
+     "id": "T2.5",
+     "title": "Render a real 404",
+     "description": "Catch-all route with a search affordance and recovery links, emitted as 404.html so the static host answers with a 404 status.",
+     "linkedRequirements": [
+      "FR-014"
+     ],
+     "linkedAcceptanceCriteria": [
+      "AC-024"
+     ],
+     "completed": true
+    }
+   ]
+  },
+  {
+   "phaseId": "P3",
+   "name": "Reading experience",
+   "dependencies": [
+    "P1",
+    "P2"
+   ],
+   "tasks": [
+    {
+     "id": "T3.1",
+     "title": "Add copy-to-clipboard to code blocks",
+     "description": "A copy control per block using navigator.clipboard with a legacy fallback and an accessible live-region confirmation.",
+     "linkedRequirements": [
+      "FR-009"
+     ],
+     "linkedAcceptanceCriteria": [
+      "AC-009"
+     ],
+     "completed": false
+    },
+    {
+     "id": "T3.2",
+     "title": "Ship client-side search",
+     "description": "Build the index at build time and add the modal: Ctrl/Cmd+K, focus trap, ranked results with breadcrumb and snippet, arrow/enter navigation, a no-results state, and query trimming with a length cap.",
+     "linkedRequirements": [
+      "FR-008",
+      "NFR-002",
+      "NFR-010"
+     ],
+     "linkedAcceptanceCriteria": [
+      "AC-013",
+      "AC-014",
+      "AC-015",
+      "AC-028",
+      "AC-033"
+     ],
+     "completed": true
+    },
+    {
+     "id": "T3.3",
+     "title": "Theme system without a flash",
+     "description": "Light, dark, and system choices persisted in localStorage, an external pre-hydration boot script that is CSP-safe, and theme tokens for both modes.",
+     "linkedRequirements": [
+      "FR-010"
+     ],
+     "linkedAcceptanceCriteria": [
+      "AC-019"
+     ],
+     "completed": true
+    },
+    {
+     "id": "T3.4",
+     "title": "Design the landing page",
+     "description": "Hero, install command with copy, a CSS pipeline diagram, and entry cards to the quickstart, CLI reference, and governance guides.",
+     "linkedRequirements": [
+      "FR-004"
+     ],
+     "linkedAcceptanceCriteria": [
+      "AC-004"
+     ],
+     "completed": true
+    },
+    {
+     "id": "T3.5",
+     "title": "Build the design system and responsive CSS",
+     "description": "Tokens for colour, space, and type; prose styles; visible focus rings; breakpoints; reduced-motion handling; and a system font stack so no external font request exists.",
+     "linkedRequirements": [
+      "FR-011",
+      "FR-012",
+      "NFR-001",
+      "NFR-003"
+     ],
+     "linkedAcceptanceCriteria": [
+      "AC-018",
+      "AC-020",
+      "AC-027"
+     ],
+     "completed": true
+    }
+   ]
+  },
+  {
+   "phaseId": "P4",
+   "name": "Content authoring",
+   "dependencies": [
+    "P2"
+   ],
+   "tasks": [
+    {
+     "id": "T4.1",
+     "title": "Write overview and architecture pages",
+     "description": "What SpecDrive is, the pipeline, what a governed feature looks like on disk, and the directory structure, sourced from README.md and the system reference.",
+     "linkedRequirements": [
+      "FR-016"
+     ],
+     "linkedAcceptanceCriteria": [
+      "AC-023"
+     ],
+     "completed": false
+    },
+    {
+     "id": "T4.2",
+     "title": "Write getting-started and the end-to-end quickstart",
+     "description": "Install, init, constitution, propose, approve, apply, test, review, and archive, with expected output and the resulting tree or gate state after every state change.",
+     "linkedRequirements": [
+      "FR-005"
+     ],
+     "linkedAcceptanceCriteria": [
+      "AC-005",
+      "AC-006"
+     ],
+     "completed": false
+    },
+    {
+     "id": "T4.3",
+     "title": "Write the CLI reference",
+     "description": "One section per registered command with purpose, usage, options, exit codes, and examples derived from docs/commands.md and the live --help output.",
+     "linkedRequirements": [
+      "FR-006"
+     ],
+     "linkedAcceptanceCriteria": [
+      "AC-007",
+      "AC-008"
+     ],
+     "completed": false
+    },
+    {
+     "id": "T4.4",
+     "title": "Write the slash-command and gate reference",
+     "description": "Every manifest command with its agent file, gates, validators, written artifacts, and permission rule.",
+     "linkedRequirements": [
+      "FR-007"
+     ],
+     "linkedAcceptanceCriteria": [
+      "AC-011",
+      "AC-012"
+     ],
+     "completed": false
+    },
+    {
+     "id": "T4.5",
+     "title": "Write governance deep dives",
+     "description": "Gates and approvals, traceability, schemas, versions and archive, evidence and review, and descoped work.",
+     "linkedRequirements": [
+      "FR-016"
+     ],
+     "linkedAcceptanceCriteria": [
+      "AC-023"
+     ],
+     "completed": false
+    },
+    {
+     "id": "T4.6",
+     "title": "Write the integration guides",
+     "description": "Groups and waves, worktrees, batch mode, migrations, the MCP server and tools, team and permissions, the dashboard, and CI integration.",
+     "linkedRequirements": [
+      "FR-016"
+     ],
+     "linkedAcceptanceCriteria": [
+      "AC-023"
+     ],
+     "completed": false
+    },
+    {
+     "id": "T4.7",
+     "title": "Wire navigation and docs reuse",
+     "description": "Map README and docs/*.md from the reference checkout into nav sections, add the new guide pages under content/, and confirm every page is reachable and no page text is duplicated.",
+     "linkedRequirements": [
+      "FR-002",
+      "FR-016",
+      "NFR-005",
+      "NFR-007"
+     ],
+     "linkedAcceptanceCriteria": [
+      "AC-016",
+      "AC-023",
+      "AC-026"
+     ],
+     "completed": false
+    }
+   ]
+  },
+  {
+   "phaseId": "P5",
+   "name": "Quality and delivery",
+   "dependencies": [
+    "P3",
+    "P4"
+   ],
+   "tasks": [
+    {
+     "id": "T5.1",
+     "title": "Emit metadata, canonical URLs, sitemap, and robots",
+     "description": "Per-page title, description, canonical, and Open Graph tags; sitemap.xml and robots.txt; HTTPS-only URLs; and a check that every page carries the CSP meta element.",
+     "linkedRequirements": [
+      "FR-013",
+      "NFR-009",
+      "NFR-011"
+     ],
+     "linkedAcceptanceCriteria": [
+      "AC-022",
+      "AC-032",
+      "AC-034"
+     ],
+     "completed": true
+    },
+    {
+     "id": "T5.2",
+     "title": "Run the accessibility pass",
+     "description": "Landmarks, skip link, focus order, dialog semantics, contrast, and reduced motion, with an axe scan of five representative pages wired into CI.",
+     "linkedRequirements": [
+      "FR-012",
+      "NFR-003"
+     ],
+     "linkedAcceptanceCriteria": [
+      "AC-020"
+     ],
+     "completed": false
+    },
+    {
+     "id": "T5.3",
+     "title": "Harden no-JS and unknown-route behaviour",
+     "description": "Confirm the prerendered HTML carries content and working links without JavaScript, and that 404.html is emitted and served with a 404 status.",
+     "linkedRequirements": [
+      "FR-012",
+      "FR-014",
+      "NFR-005"
+     ],
+     "linkedAcceptanceCriteria": [
+      "AC-024",
+      "AC-026"
+     ],
+     "completed": false
+    },
+    {
+     "id": "T5.4",
+     "title": "Enforce the performance budget",
+     "description": "Measure initial compressed payload, LCP, and CLS on a representative page, then trim routes and features until the budget holds.",
+     "linkedRequirements": [
+      "NFR-001"
+     ],
+     "linkedAcceptanceCriteria": [
+      "AC-027"
+     ],
+     "completed": false
+    },
+    {
+     "id": "T5.5",
+     "title": "Add the Pages build-and-deploy workflow",
+     "description": "A GitHub Actions job in the docs repository that checks out SpecDrive at the pinned ref into _reference/SpecDrive, installs pinned Rust and dx, caches cargo and dx, runs the build and coverage checks, keeps the build under three minutes, then uploads and deploys the Pages artifact.",
+     "linkedRequirements": [
+      "FR-015",
+      "NFR-006"
+     ],
+     "linkedAcceptanceCriteria": [
+      "AC-021",
+      "AC-029"
+     ],
+     "completed": true
+    },
+    {
+     "id": "T5.6",
+     "title": "Link the site from the package README",
+     "description": "Add the published site URL to the specdrive-cli README, keep docs/*.md as the canonical sources, and confirm npm pack --dry-run contains no site files.",
+     "linkedRequirements": [
+      "FR-020"
+     ],
+     "linkedAcceptanceCriteria": [
+      "AC-035"
+     ],
+     "completed": false
+    }
+   ]
+  },
+  {
+   "phaseId": "P6",
+   "name": "Design parity with the approved prototype",
+   "dependencies": [
+    "P3",
+    "P4"
+   ],
+   "tasks": [
+    {
+     "id": "T6.1",
+     "title": "Add the design-token sheet and self-host the type",
+     "description": "Extend assets/app.css with the design colour, radius, spacing, and type scale as custom properties for both themes, including the indigo accent and the 4.5:1 body-text contrast; self-host Inter and JetBrains Mono woff2 subsets under assets/fonts/ and drop the external font reference.",
+     "linkedRequirements": [
+      "FR-022",
+      "NFR-014"
+     ],
+     "linkedAcceptanceCriteria": [
+      "AC-038",
+      "AC-048"
+     ],
+     "completed": true
+    },
+    {
+     "id": "T6.2",
+     "title": "Build the top bar",
+     "description": "Extend the inline top bar in src/main.rs: brand, Docs chip, Learn/Reference/Operations links with the active state derived from the current route, search trigger, theme control, and GitHub/npm links.",
+     "linkedRequirements": [
+      "FR-021"
+     ],
+     "linkedAcceptanceCriteria": [
+      "AC-036"
+     ],
+     "completed": true
+    },
+    {
+     "id": "T6.3",
+     "title": "Add the reading-progress indicator",
+     "description": "Extend the inline reading-progress bar in src/main.rs: a 2 px scroll-linked bar, aria-hidden, pointer-events none, static under reduced motion.",
+     "linkedRequirements": [
+      "FR-021",
+      "NFR-013"
+     ],
+     "linkedAcceptanceCriteria": [
+      "AC-037"
+     ],
+     "completed": true
+    },
+    {
+     "id": "T6.4",
+     "title": "Render callouts, disclosures, task lists, and tables",
+     "description": "Extend build.rs's directive pass: parse [!NOTE]-style markers into callouts and ::: deepdive|challenge into disclosures with answers present and open; wrap tables in a scroll container; style task-list checkboxes. Print a warning and fall back for unknown directives.",
+     "linkedRequirements": [
+      "FR-023",
+      "NFR-015"
+     ],
+     "linkedAcceptanceCriteria": [
+      "AC-039",
+      "AC-040",
+      "AC-042"
+     ],
+     "completed": true
+    },
+    {
+     "id": "T6.5",
+     "title": "Render tab groups",
+     "description": "Parse ::: tabs and :: tab into an accessible tablist with arrow-key support; render every panel in order when JavaScript is unavailable.",
+     "linkedRequirements": [
+      "FR-023",
+      "NFR-013",
+      "NFR-015"
+     ],
+     "linkedAcceptanceCriteria": [
+      "AC-041"
+     ],
+     "completed": true
+    },
+    {
+     "id": "T6.6",
+     "title": "Add heading permalinks and TOC scroll spy",
+     "description": "Give each heading a stable id and an h-anchor control; observe headings with IntersectionObserver to mark the current TOC entry; add Back to top.",
+     "linkedRequirements": [
+      "FR-024"
+     ],
+     "linkedAcceptanceCriteria": [
+      "AC-043"
+     ],
+     "completed": true
+    },
+    {
+     "id": "T6.7",
+     "title": "Extend the page footer",
+     "description": "Add the Was this page helpful control and Edit this page / Report an issue links resolved from the page source path, keeping prev/next.",
+     "linkedRequirements": [
+      "FR-025"
+     ],
+     "linkedAcceptanceCriteria": [
+      "AC-044"
+     ],
+     "completed": true
+    },
+    {
+     "id": "T6.8",
+     "title": "Caption code blocks and copy from them",
+     "description": "Wrap highlighted output in a captioned figure with a copy control and an aria-live confirmation, with an execCommand fallback; copy the install chip command in place.",
+     "linkedRequirements": [
+      "FR-026"
+     ],
+     "linkedAcceptanceCriteria": [
+      "AC-045",
+      "AC-046"
+     ],
+     "completed": true
+    },
+    {
+     "id": "T6.9",
+     "title": "Document and enforce the CSP",
+     "description": "Keep the shipped policy, record each allowance and its reason in the README, and fail the build when a page lacks the meta policy.",
+     "linkedRequirements": [
+      "FR-027",
+      "NFR-012"
+     ],
+     "linkedAcceptanceCriteria": [
+      "AC-047",
+      "AC-048"
+     ],
+     "completed": true
+    },
+    {
+     "id": "T6.10",
+     "title": "Guard the directive syntax",
+     "description": "Extend the nav and source guard so a malformed directive fails the build with file and line, and document the four directive forms for authors.",
+     "linkedRequirements": [
+      "NFR-015"
+     ],
+     "linkedAcceptanceCriteria": [
+      "AC-039",
+      "AC-040",
+      "AC-041"
+     ],
+     "completed": true
+    }
+   ]
+  }
+ ]
 }

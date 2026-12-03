@@ -1,0 +1,82 @@
+{
+  "feature": "implementation-roots",
+  "version": 1,
+  "architecture": {
+    "approach": "Turn the verify scan into a list of bases: the project root keeps the conventional roots and today's candidate names, and every declared implementationRoots entry adds a base named relative to itself. Candidates carry {file, name, base} so detectors read the real path and report the name the plan uses. The diff then tries, in order, a scanned match, an existing file resolved against a base, an existing directory whose scanned files are all declared, the existing rename fallback, and missing. Root walking, path resolution, and the existence checks live in a pure module, scripts/lib/verify-roots.js, so unit tests exercise them without a project. No roots declared means today's behaviour exactly.",
+    "components": [
+      {
+        "name": "scripts/lib/verify-roots.js",
+        "action": "create",
+        "description": "Pure helpers: resolveDeclaredRoots (relative entries to bases, with named errors for missing/unreadable/non-directory), walkRoot (ignored dirs, extension filter, no symlink descent), normalizeName, resolveExistingPath (file/directory against a base), and directoryFullyDeclared."
+      },
+      {
+        "name": "scripts/verify.js",
+        "action": "modify",
+        "description": "Build bases per scan, thread {file, name, base} through the detectors, add the existing-file and directory rules to the diff, extend dependency detection to declared roots, add roots to the report, and keep the console scan line naming declared roots."
+      },
+      {
+        "name": "schemas/plan.schema.json",
+        "action": "modify",
+        "description": "Add architecture.implementationRoots: array of non-empty strings, rejecting absolute POSIX and Windows paths."
+      },
+      {
+        "name": "test/unit/verify-roots.test.js",
+        "action": "create",
+        "description": "Unit coverage for the pure helpers: normalization, dedupe, project-root drop, escaping, symlink refusal, missing-root errors, and directory completeness."
+      },
+      {
+        "name": "test/test-implementation-roots.js",
+        "action": "create",
+        "description": "End-to-end CLI fixtures built with test/helpers/sandbox.js: sibling repository, missing root, root-level files, undeclared file in a declared directory, no-root regression, and report roots recording."
+      },
+      {
+        "name": "docs/commands.md",
+        "action": "modify",
+        "description": "Document implementationRoots and both matching rules under verify, with the matching order."
+      },
+      {
+        "name": "README.md",
+        "action": "modify",
+        "description": "Extend the verify description with the declared-root sentence and the matching order."
+      },
+      {
+        "name": "scripts/lib/resolution.js",
+        "action": "reuse",
+        "description": "Withdrawn-item detection stays untouched; a resolved component is still reported as withdrawn before any matching runs."
+      },
+      {
+        "name": "scripts/lib/governance-paths.js",
+        "action": "reuse",
+        "description": "Plan and report locations stay resolved through the version folder."
+      },
+      {
+        "name": "test/helpers/sandbox.js",
+        "action": "reuse",
+        "description": "Every integration test builds a throwaway project through the shared harness."
+      }
+    ],
+    "referencedRequirementIds": [
+      "FR-001",
+      "FR-002",
+      "FR-003",
+      "FR-004",
+      "FR-005",
+      "FR-006",
+      "FR-007",
+      "FR-008",
+      "FR-009",
+      "FR-010",
+      "FR-011",
+      "NFR-001",
+      "NFR-002",
+      "NFR-003",
+      "NFR-004",
+      "NFR-005",
+      "NFR-006"
+    ]
+  },
+  "dataModel": {
+    "flowDescription": "No new data is persisted. The scan reads directories and files into memory as candidates, the diff reads the plan's items, and the only write is the existing verification.json report; a declared root is evidence input, never storage.",
+    "entities": []
+  }
+}

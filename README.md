@@ -2070,6 +2070,31 @@ It reports one thing separately:
 
 - **Withdrawn** — plan components, entities, and endpoints marked with a `resolution` block (see [Descoped work](#descoped-work)). Descoped work is not missing work: it is listed with the reason it was recorded and does not affect the status. A resolved entity carries its resolution to its fields, so a table that will never exist is not reported as forty missing columns.
 
+### Implementation Roots
+
+A feature can be implemented outside the project that owns its governance. The plan
+declares those trees:
+
+```json
+"architecture": {
+  "implementationRoots": ["../SpecDrive-docs"]
+}
+```
+
+Each declared root is scanned in full — the conventional folder list applies only
+to the project root — and its components are named relative to that root. A root
+that is missing, unreadable, absolute, or not a directory is reported as missing
+with the reason and fails the run; it is never skipped.
+
+Two name rules complete the check: a component that names a file the scan could not
+produce (`build.rs`, `nav.json`, `README.md`) matches when that file exists in the
+project root or in a declared root; and a component that names a folder asserts its
+inventory, so `content/` matches only when every scanned file beneath it is declared
+by another component of the plan.
+
+The report records `roots.conventional` and `roots.declared` — the trees that were
+actually read — so a `pass` cannot be claimed against a tree nobody looked at.
+
 ### Run Verification
 
 ```bash

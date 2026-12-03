@@ -1,495 +1,553 @@
 {
-  "feature": "docs-site",
-  "version": 1,
-  "architecture": {
-    "approach": "A static, pre-rendered documentation site built with Dioxus 0.7 and its first-party router, living in its own repository (../SpecDrive-docs) beside the Node CLI package. A build-time Rust pipeline reads the navigation manifest, pulls Markdown from content/ (pages written here) and docs/ (the package repository's canonical docs) through a resolved SpecDrive checkout, and emits one HTML document per route plus a JSON search index, a sitemap, and a generated Rust content module. The app hydrates on the client for search, theme switching, the mobile drawer, copy buttons, and scroll-spy. Nothing is fetched at runtime and no server is required.",
-    "components": [
-      {
-        "name": "specdrive-docs repository",
-        "action": "create",
-        "description": "Standalone git repository at ../SpecDrive-docs (github.com/kenule500/specdrive-docs): Cargo manifest, Dioxus.toml, rust-toolchain.toml, committed Cargo.lock, README, LICENSE. No package.json and no npm publish path."
-      },
-      {
-        "name": "src/main.rs",
-        "action": "create",
-        "description": "App root: Router, Routable enum, layout Outlet, ServeConfig with incremental rendering, and the static_routes server function used by SSG."
-      },
-      {
-        "name": "src/routes",
-        "action": "create",
-        "description": "Home, docs page (/docs/:section/:slug), and catch-all 404 route components."
-      },
-      {
-        "name": "src/components",
-        "action": "create",
-        "description": "Sidebar, drawer toggle, TOC, breadcrumbs, prev/next, code block with copy, search dialog, theme toggle, layout shell."
-      },
-      {
-        "name": "src/search.rs",
-        "action": "create",
-        "description": "Search document model, ranking, query normalisation and length cap, and the modal state machine."
-      },
-      {
-        "name": "src/theme.rs",
-        "action": "create",
-        "description": "Theme resolution, localStorage persistence, and the external pre-hydration boot script."
-      },
-      {
-        "name": "build.rs",
-        "action": "create",
-        "description": "Reference checkout resolution, Markdown pipeline (nav walk, frontmatter, pulldown-cmark render, slugs and TOC, syntect highlighting), search documents, sitemap, page-coverage checks, generated content module."
-      },
-      {
-        "name": "nav.json",
-        "action": "create",
-        "description": "Single navigation manifest: sections, order, titles, descriptions, source paths (content/ or the SpecDrive checkout), and slugs."
-      },
-      {
-        "name": "content/",
-        "action": "create",
-        "description": "Pages written in the docs repository: quickstart walkthrough, troubleshooting, FAQ, landing copy."
-      },
-      {
-        "name": "assets/",
-        "action": "create",
-        "description": "Design tokens, prose and component CSS, logo copy, and the theme boot script; system font stack only."
-      },
-      {
-        "name": "SpecDrive reference checkout",
-        "action": "reuse",
-        "description": "docs/*.md, README.md, commands/manifest.json, src/index.js, package.json, and logo.png read at build time from SDRIVE_SRC; never copied."
-      },
-      {
-        "name": "scripts/check-docs.js (existing)",
-        "action": "reuse",
-        "description": "Unchanged; the site build enforces page coverage instead of extending this checker."
-      },
-      {
-        "name": "dashboard theme tokens (existing)",
-        "action": "reuse",
-        "description": "Colour and spacing conventions from the dashboard's token set so both surfaces read as one product."
-      },
-      {
-        "name": "README.md (existing)",
-        "action": "modify",
-        "description": "Gains the published site link and stays the package entry point."
-      },
-      {
-        "name": ".github/workflows/pages.yml",
-        "action": "create",
-        "description": "Checks out SpecDrive at the pinned ref, builds, runs coverage and payload-budget checks, uploads the Pages artifact, and deploys."
-      },
-      {
-        "name": "src/components/topbar.rs",
-        "action": "create",
-        "description": "Sticky top bar: brand and Docs chip, section links with active state, search trigger, theme control, repository and package links."
-      },
-      {
-        "name": "src/components/progress.rs",
-        "action": "create",
-        "description": "Reading-progress bar bound to scroll depth, aria-hidden, pointer-events none, static under reduced motion."
-      },
-      {
-        "name": "src/directives.rs",
-        "action": "create",
-        "description": "Pre-Markdown directive parser for callouts, disclosures, tab groups, task lists, and tables, with a warned fallback for unknown directives."
-      },
-      {
-        "name": "assets/tokens.css",
-        "action": "create",
-        "description": "Design tokens for both themes: colour, radius, spacing, and type scale, including the 4.5:1 body-text contrast pair."
-      },
-      {
-        "name": "assets/fonts/",
-        "action": "create",
-        "description": "Self-hosted Inter and JetBrains Mono woff2 subsets so the site makes no third-party request."
-      },
-      {
-        "name": "src/components/code_block.rs",
-        "action": "modify",
-        "description": "Captioned code figure with a copy control, aria-live confirmation, and an execCommand fallback."
-      },
-      {
-        "name": "src/components/footer.rs",
-        "action": "modify",
-        "description": "Page footer with the helpfulness control, source links for edit and report, and prev/next."
-      },
-      {
-        "name": "src/components/toc.rs",
-        "action": "modify",
-        "description": "Table of contents with IntersectionObserver scroll spy and Back to top."
-      },
-      {
-        "name": "assets/app.css",
-        "action": "modify",
-        "description": "Consume the token sheet everywhere; remove literal colours and the external font reference."
-      }
-    ],
-    "referencedRequirementIds": [
-      "FR-001",
-      "FR-002",
-      "FR-003",
-      "FR-004",
-      "FR-005",
-      "FR-006",
-      "FR-007",
-      "FR-008",
-      "FR-009",
-      "FR-010",
-      "FR-011",
-      "FR-012",
-      "FR-013",
-      "FR-014",
-      "FR-015",
-      "FR-016",
-      "FR-017",
-      "FR-018",
-      "FR-019",
-      "FR-020",
-      "NFR-001",
-      "NFR-002",
-      "NFR-003",
-      "NFR-004",
-      "NFR-005",
-      "NFR-006",
-      "NFR-007",
-      "NFR-008",
-      "NFR-009",
-      "NFR-010",
-      "NFR-011"
-    ]
-  },
-  "dataModel": {
-    "entities": [
-      {
-        "name": "DocPage",
-        "action": "create",
-        "fields": [
-          {
-            "name": "slug",
-            "type": "string",
-            "action": "add"
-          },
-          {
-            "name": "title",
-            "type": "string",
-            "action": "add"
-          },
-          {
-            "name": "description",
-            "type": "string",
-            "action": "add"
-          },
-          {
-            "name": "section",
-            "type": "string",
-            "action": "add"
-          },
-          {
-            "name": "sourcePath",
-            "type": "string",
-            "action": "add"
-          },
-          {
-            "name": "bodyHtml",
-            "type": "string",
-            "action": "add"
-          },
-          {
-            "name": "headings",
-            "type": "TocEntry[]",
-            "action": "add"
-          },
-          {
-            "name": "order",
-            "type": "number",
-            "action": "add"
-          }
-        ]
-      },
-      {
-        "name": "TocEntry",
-        "action": "create",
-        "fields": [
-          {
-            "name": "anchor",
-            "type": "string",
-            "action": "add"
-          },
-          {
-            "name": "text",
-            "type": "string",
-            "action": "add"
-          },
-          {
-            "name": "level",
-            "type": "number",
-            "action": "add"
-          }
-        ]
-      },
-      {
-        "name": "NavSection",
-        "action": "create",
-        "fields": [
-          {
-            "name": "id",
-            "type": "string",
-            "action": "add"
-          },
-          {
-            "name": "title",
-            "type": "string",
-            "action": "add"
-          },
-          {
-            "name": "order",
-            "type": "number",
-            "action": "add"
-          },
-          {
-            "name": "items",
-            "type": "NavItem[]",
-            "action": "add"
-          }
-        ]
-      },
-      {
-        "name": "NavItem",
-        "action": "create",
-        "fields": [
-          {
-            "name": "title",
-            "type": "string",
-            "action": "add"
-          },
-          {
-            "name": "slug",
-            "type": "string",
-            "action": "add"
-          },
-          {
-            "name": "source",
-            "type": "string",
-            "action": "add"
-          },
-          {
-            "name": "description",
-            "type": "string",
-            "action": "add"
-          }
-        ]
-      },
-      {
-        "name": "SearchDoc",
-        "action": "create",
-        "fields": [
-          {
-            "name": "slug",
-            "type": "string",
-            "action": "add"
-          },
-          {
-            "name": "title",
-            "type": "string",
-            "action": "add"
-          },
-          {
-            "name": "section",
-            "type": "string",
-            "action": "add"
-          },
-          {
-            "name": "body",
-            "type": "string",
-            "action": "add"
-          },
-          {
-            "name": "headings",
-            "type": "string[]",
-            "action": "add"
-          }
-        ]
-      },
-      {
-        "name": "SiteMeta",
-        "action": "create",
-        "fields": [
-          {
-            "name": "docsVersion",
-            "type": "string",
-            "action": "add"
-          },
-          {
-            "name": "generatedAt",
-            "type": "string",
-            "action": "add"
-          },
-          {
-            "name": "basePath",
-            "type": "string",
-            "action": "add"
-          }
-        ]
-      },
-      {
-        "name": "SourceCheckout",
-        "action": "create",
-        "fields": [
-          {
-            "name": "resolvedPath",
-            "type": "string",
-            "action": "add"
-          },
-          {
-            "name": "commit",
-            "type": "string",
-            "action": "add"
-          },
-          {
-            "name": "packageVersion",
-            "type": "string",
-            "action": "add"
-          }
-        ]
-      }
-    ],
-    "flowDescription": "Build time: resolve SDRIVE_SRC -> verify expected inputs -> read nav.json -> resolve sources in content/ and the checkout -> parse frontmatter and Markdown -> escape raw HTML -> pulldown-cmark HTML -> heading slugs and TOC -> syntect highlighting -> coverage check -> page records, search documents, sitemap -> generated Rust module and static HTML routes. Runtime: initial HTML is served and hydrated; the client resolves the theme from localStorage before paint, wires search, copy, drawer, and scroll-spy, and never fetches content."
-  },
-  "securityConsiderations": [
-    {
-      "requirementId": "NFR-004",
-      "description": "The renderer escapes raw HTML and event attributes before emitting page HTML; no content is trusted."
-    },
-    {
-      "requirementId": "NFR-009",
-      "description": "Every page head carries a meta Content-Security-Policy (default-src 'self'; script-src 'self'; frame-ancestors 'none') plus referrer no-referrer, since the static host cannot set headers."
-    },
-    {
-      "requirementId": "NFR-010",
-      "description": "Route slugs are validated against nav.json at build time and at request time; the search query is trimmed to 64 characters and rendered as text only."
-    },
-    {
-      "requirementId": "NFR-011",
-      "description": "Canonical URLs, sitemap entries, and asset URLs are HTTPS-only; no external font or script request exists."
-    }
+ "feature": "docs-site",
+ "version": 1,
+ "architecture": {
+  "approach": "A static, pre-rendered documentation site built with Dioxus 0.7 and its first-party router, in its own repository (../SpecDrive-docs) beside the Node CLI package. A single-crate Rust app owns the router, layout shell, and inline components (src/main.rs); a build-time Rust pipeline (build.rs) reads the navigation manifest, pulls Markdown from content/ and the package repository's docs/ through a resolved SpecDrive checkout, and emits one HTML document per route plus a JSON search index and a generated Rust content module. One prerender binary walks the built server's routes and writes dist/ with sitemap.xml and robots.txt. The app hydrates on the client (assets/site.js) for search, theme switching, the mobile drawer, copy buttons, tabs, and scroll-spy. Nothing is fetched at runtime and no server is required.",
+  "components": [
+   {
+    "name": ".gitignore",
+    "action": "create",
+    "description": "Ignores target/, dist/, tools/prerender/target/, and *.log so built output never reaches the repository."
+   },
+   {
+    "name": "Cargo.lock",
+    "action": "create",
+    "description": "Committed lockfile so the site builds reproducibly from the pinned dependency set (NFR-008)."
+   },
+   {
+    "name": "Cargo.toml",
+    "action": "create",
+    "description": "Crate manifest: dioxus 0.7 with router and fullstack for SSG; build-time pulldown-cmark, syntect, serde, serde_json, walkdir; web-sys on wasm32 for localStorage."
+   },
+   {
+    "name": "Dioxus.toml",
+    "action": "create",
+    "description": "App name SpecDrive Docs, out_dir dist, and the base path the static host serves."
+   },
+   {
+    "name": "README.md",
+    "action": "create",
+    "description": "How the site is built, prerendered, and deployed; where page content comes from; and the SDRIVE_SRC contract (NFR-015)."
+   },
+   {
+    "name": "rust-toolchain.toml",
+    "action": "create",
+    "description": "Pins the Rust 1.100.1 toolchain with rustfmt and clippy, so CI and local builds compile the same (NFR-008)."
+   },
+   {
+    "name": "vercel.json",
+    "action": "create",
+    "description": "Static-host configuration serving {route}/index.html for the rendered dist/."
+   },
+   {
+    "name": "build.rs",
+    "action": "create",
+    "description": "The only Markdown pipeline: resolve SDRIVE_SRC and record commit and version, walk nav.json and reject duplicate slugs or missing sources, parse frontmatter and directives (callouts, deepdive/challenge, tabs, task lists, tables), render with pulldown-cmark while escaping raw HTML, derive heading slugs and the TOC, highlight with syntect, write the search index, and fail on coverage gaps (FR-005, FR-017, FR-019)."
+   },
+   {
+    "name": "nav.json",
+    "action": "create",
+    "description": "Single navigation manifest: five sections, 24 doc pages plus the landing source, titles, descriptions, and the excluded package docs."
+   },
+   {
+    "name": "src/model.rs",
+    "action": "create",
+    "description": "The site's data model — Page, Toc, NavItem, SearchDoc, and Group — declared once so the compiler and `sdrive verify` read the same structs; build.rs generates only the values."
+   },
+   {
+    "name": "src/main.rs",
+    "action": "create",
+    "description": "The whole app: Routable enum, router, SSG ServeConfig and static_routes server function, layout shell, top bar, reading progress, sidebar with drawer, TOC rail, landing page, docs page, breadcrumbs, pager, footer with helpfulness and issue links, search dialog, and inline callout/tab/code components."
+   },
+   {
+    "name": "assets/app.css",
+    "action": "create",
+    "description": "Design tokens as custom properties (colour, radius, spacing, type scale for light and dark, indigo accent, 4.5:1 body contrast), prose and component styles, focus rings, breakpoints including the drawer under 768 px, and reduced-motion overrides (NFR-014)."
+   },
+   {
+    "name": "assets/site.js",
+    "action": "create",
+    "description": "Client script: theme boot and toggle, Ctrl/Cmd+K search with focus trap and ranked results, copy controls with execCommand fallback and aria-live confirmation, drawer, TOC scroll spy with IntersectionObserver, tab keyboard support, and the helpfulness control."
+   },
+   {
+    "name": "assets/fonts/inter.woff2",
+    "action": "create",
+    "description": "Self-hosted Inter subset; the site makes no third-party font request."
+   },
+   {
+    "name": "assets/fonts/mono.woff2",
+    "action": "create",
+    "description": "Self-hosted JetBrains Mono subset for code and the mono type scale."
+   },
+   {
+    "name": "assets/images/logo.png",
+    "action": "create",
+    "description": "SpecDrive wordmark used by the top bar brand and the landing page."
+   },
+   {
+    "name": "assets/images/logo-mark.png",
+    "action": "create",
+    "description": "Square SpecDrive mark for compact brand contexts."
+   },
+   {
+    "name": "content/manifest.json",
+    "action": "create",
+    "description": "Per-page titles, descriptions, sections, and order read by build.rs so a page cannot ship without metadata."
+   },
+   {
+    "name": "content/adapters.md",
+    "action": "create",
+    "description": "Tool Adapters page: 30 tool definitions, each naming the file(s) that tool actually reads, in that tool’s own format. Anything unshipped can be registered without a release. (Operations)."
+   },
+   {
+    "name": "content/branching.md",
+    "action": "create",
+    "description": "Branching Policy page: authored in this repository (Governance)."
+   },
+   {
+    "name": "content/ci-cd.md",
+    "action": "create",
+    "description": "CI/CD Integration page: SpecDrive ships a reusable CI recipe: doctor, schema validation, verification and recorded test evidence on every pull request. (Operations)."
+   },
+   {
+    "name": "content/cli-reference.md",
+    "action": "create",
+    "description": "CLI Commands page: 45 terminal commands, --json on everything that matters, and stable exit codes 0–9. If it starts with sdrive, it runs in your terminal. (Reference)."
+   },
+   {
+    "name": "content/configuration.md",
+    "action": "create",
+    "description": "Configuration page: config.json holds the default template, the test command, and the governance policy. Read and write it by dot path — every change is validated. (Reference)."
+   },
+   {
+    "name": "content/core-workflow.md",
+    "action": "create",
+    "description": "Core Workflow page: authored in this repository (Workflow)."
+   },
+   {
+    "name": "content/dashboard.md",
+    "action": "create",
+    "description": "Web Dashboard\",badge:\"1.1 page: authored in this repository (Operations)."
+   },
+   {
+    "name": "content/descoped-work.md",
+    "action": "create",
+    "description": "Descoped Work page: authored in this repository (Workflow)."
+   },
+   {
+    "name": "content/directory.md",
+    "action": "create",
+    "description": "Directory Structure page: Two trees, deliberately different: humans read Markdown, tooling reads JSON — and neither is partitioned the way the other is. (Reference)."
+   },
+   {
+    "name": "content/exit-codes.md",
+    "action": "create",
+    "description": "Exit Codes page: Stable exit codes 0–9 make every sdrive command scriptable. CI can branch on the meaning, not on parsed prose. (Reference)."
+   },
+   {
+    "name": "content/gates.md",
+    "action": "create",
+    "description": "Gates & Evidence page: authored in this repository (Governance)."
+   },
+   {
+    "name": "content/installation.md",
+    "action": "create",
+    "description": "Installation page: authored in this repository (Getting started)."
+   },
+   {
+    "name": "content/introduction.md",
+    "action": "create",
+    "description": "Landing copy: value proposition, install command, pipeline, and entry cards (FR-004)."
+   },
+   {
+    "name": "content/lifecycle.md",
+    "action": "create",
+    "description": "Feature Lifecycle page: authored in this repository (Workflow)."
+   },
+   {
+    "name": "content/mcp.md",
+    "action": "create",
+    "description": "MCP Server page: AI tools can call SpecDrive directly from chat: features, gates, traceability and validation — plus three hosted knowledge servers wired by default. (Operations)."
+   },
+   {
+    "name": "content/onboarding.md",
+    "action": "create",
+    "description": "Onboarding & Migration page: authored in this repository (Operations)."
+   },
+   {
+    "name": "content/permissions.md",
+    "action": "create",
+    "description": "Permissions & Audit page: Role-based permissions on both slash and CLI commands, deny-by-default for mutations — and every approval hash-chained into an audit log. (Governance)."
+   },
+   {
+    "name": "content/pipeline.md",
+    "action": "create",
+    "description": "The Pipeline page: authored in this repository (Workflow)."
+   },
+   {
+    "name": "content/quick-start.md",
+    "action": "create",
+    "description": "Quick Start page: authored in this repository (Getting started)."
+   },
+   {
+    "name": "content/slash-commands.md",
+    "action": "create",
+    "description": "Slash Commands & Agents page: 17 slash commands, each owned by one specialised governance agent. Native command-sets ship for Claude Code, Gemini CLI, Roo Code and OpenCode. (Reference)."
+   },
+   {
+    "name": "content/team.md",
+    "action": "create",
+    "description": "Team & Roles page: Three roles, one roster. Admins approve and implement, reviewers only approve, developers only implement. (Governance)."
+   },
+   {
+    "name": "content/templates.md",
+    "action": "create",
+    "description": "Templates page: Starter templates for common stacks. The default is stored in config.json and used when new features are scaffolded. (Reference)."
+   },
+   {
+    "name": "content/verification.md",
+    "action": "create",
+    "description": "Spec-to-Code Verification page: A deterministic validator that compares plan.json against your actual code — so requirements can’t drift from the source tree silently. (Governance)."
+   },
+   {
+    "name": "content/versions.md",
+    "action": "create",
+    "description": "Versions page: Every feature is versioned. Each version has its own phase, gates, tasks and history — and older versions are never modified. (Workflow)."
+   },
+   {
+    "name": "content/why-specdrive.md",
+    "action": "create",
+    "description": "Why SpecDrive page: OpenSpec and Spec-Kit are great, but they lack strict governance controls. SpecDrive adds the enforcement layer that makes AI-generated specs and code safe for enterprise use. (Getting started)."
+   },
+   {
+    "name": "tools/prerender/Cargo.lock",
+    "action": "create",
+    "description": "Committed lockfile for the prerender tool."
+   },
+   {
+    "name": "tools/prerender/Cargo.toml",
+    "action": "create",
+    "description": "Prerender binary manifest: std and error handling only, no production dependency."
+   },
+   {
+    "name": "tools/prerender/src/main.rs",
+    "action": "create",
+    "description": "Starts the built server, asks it for every route from nav.json plus / and 404, writes one index.html per route into dist/, emits sitemap.xml and robots.txt from the same route list, and fails naming a route the server does not answer (FR-015, FR-018)."
+   },
+   {
+    "name": ".github/workflows/pages.yml",
+    "action": "create",
+    "description": "Checks out SpecDrive at the pinned ref, installs the pinned Rust and dx, builds with --ssg --release, runs the prerender plus coverage and payload checks, uploads the Pages artifact, and deploys dist/ on pushes to main (FR-015, NFR-006)."
+   }
   ],
-  "performanceConsiderations": [
-    {
-      "requirementId": "NFR-001",
-      "strategy": "Pre-render so content paints before WASM loads; cap the payload at 900 kB compressed; system fonts; no client-side highlighter or Markdown parser."
-    },
-    {
-      "requirementId": "NFR-002",
-      "strategy": "Index titles, headings, and trimmed body text at build time; cap the compressed index at 300 kB and rank in memory with a linear scan over normalised tokens."
-    },
-    {
-      "requirementId": "NFR-006",
-      "strategy": "Cache cargo and dx in CI, build pages in a single pass, and fail the job when the docs build exceeds three minutes."
-    }
+  "referencedRequirementIds": [
+   "FR-001",
+   "FR-002",
+   "FR-003",
+   "FR-004",
+   "FR-005",
+   "FR-006",
+   "FR-007",
+   "FR-008",
+   "FR-009",
+   "FR-010",
+   "FR-011",
+   "FR-012",
+   "FR-013",
+   "FR-014",
+   "FR-015",
+   "FR-016",
+   "FR-017",
+   "FR-018",
+   "FR-019",
+   "FR-020",
+   "NFR-001",
+   "NFR-002",
+   "NFR-003",
+   "NFR-004",
+   "NFR-005",
+   "NFR-006",
+   "NFR-007",
+   "NFR-008",
+   "NFR-009",
+   "NFR-010",
+   "NFR-011"
   ],
-  "dependencies": [
-    {
-      "name": "dioxus",
-      "type": "library",
-      "action": "add",
-      "notes": "0.7.x, features: router, fullstack for SSG; pinned in Cargo.toml. skill: dioxus"
-    },
-    {
-      "name": "dioxus-cli (dx)",
-      "type": "library",
-      "action": "add",
-      "notes": "Build/serve tooling, installed in CI and pinned to the Dioxus version. skill: dioxus-cli"
-    },
-    {
-      "name": "pulldown-cmark",
-      "type": "library",
-      "action": "add",
-      "notes": "Build-time Markdown to HTML; raw HTML escaped by policy."
-    },
-    {
-      "name": "syntect",
-      "type": "library",
-      "action": "add",
-      "notes": "Build-time syntax highlighting, no client-side highlighter."
-    },
-    {
-      "name": "serde",
-      "type": "library",
-      "action": "add",
-      "notes": "Nav manifest and generated content deserialisation."
-    },
-    {
-      "name": "serde_json",
-      "type": "library",
-      "action": "add",
-      "notes": "Nav manifest, search index, and package.json version read."
-    },
-    {
-      "name": "walkdir",
-      "type": "library",
-      "action": "add",
-      "notes": "Content discovery during the build."
-    },
-    {
-      "name": "web-sys",
-      "type": "library",
-      "action": "add",
-      "notes": "localStorage for the theme choice and scrollIntoView for anchors."
-    },
-    {
-      "name": "GitHub Pages",
-      "type": "external",
-      "action": "add",
-      "notes": "Static host via Actions deploy-pages; HTTPS enforced."
-    },
-    {
-      "name": "logo.png (existing)",
-      "type": "internal",
-      "action": "add",
-      "notes": "Copied once into the docs repository as a brand asset; page text is never copied."
-    },
-    {
-      "name": "SpecDrive reference checkout",
-      "type": "internal",
-      "action": "add",
-      "notes": "docs/*.md, README.md, commands/manifest.json, src/index.js, package.json, and logo.png read at build time; SDRIVE_SRC selects it (default ../SpecDrive)."
-    },
-    {
-      "name": "fonts (self-hosted)",
-      "type": "internal",
-      "action": "add",
-      "notes": "Inter and JetBrains Mono woff2 subsets committed under assets/fonts/; no CDN. skill: none"
-    }
-  ],
-  "risks": [
-    {
-      "description": "Dioxus 0.7 APIs move between releases.",
-      "mitigation": "Pin exact versions, isolate router and SSG usage in T2.1, upgrade deliberately."
-    },
-    {
-      "description": "The WASM payload grows past the budget.",
-      "mitigation": "Build-time rendering so content works before hydration; trim features and enforce the payload budget in T5.4."
-    },
-    {
-      "description": "A second toolchain slows CI.",
-      "mitigation": "Cache cargo and dx, and run the docs job only when docs paths change."
-    },
-    {
-      "description": "Prerendered HTML disagrees with the hydrated DOM.",
-      "mitigation": "One content pipeline and no runtime data fetching."
-    },
-    {
-      "description": "README, docs/*.md, and the site drift apart.",
-      "mitigation": "The site build compares nav targets, orphan files, CLI commands, and manifest commands; the package repo's docs check stays unchanged."
-    },
-    {
-      "description": "Third-party fonts add licence, privacy, and layout risk.",
-      "mitigation": "System font stack only; no external font or CDN requests."
-    },
-    {
-      "description": "The docs build breaks when the package repository moves files.",
-      "mitigation": "One expected-input list, fail fast naming the missing input and the resolved commit, and print the SHA in the footer and the deploy log."
-    }
+  "implementationRoots": [
+   "../SpecDrive-docs"
   ]
+ },
+ "dataModel": {
+  "entities": [
+   {
+    "name": "Page",
+    "action": "create",
+    "fields": [
+     {
+      "name": "section",
+      "type": "string",
+      "action": "add"
+     },
+     {
+      "name": "slug",
+      "type": "string",
+      "action": "add"
+     },
+     {
+      "name": "title",
+      "type": "string",
+      "action": "add"
+     },
+     {
+      "name": "description",
+      "type": "string",
+      "action": "add"
+     },
+     {
+      "name": "lead",
+      "type": "string",
+      "action": "add"
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "action": "add"
+     },
+     {
+      "name": "toc",
+      "type": "Toc[]",
+      "action": "add"
+     },
+     {
+      "name": "body",
+      "type": "string",
+      "action": "add"
+     }
+    ]
+   },
+   {
+    "name": "Toc",
+    "action": "create",
+    "fields": [
+     {
+      "name": "level",
+      "type": "number",
+      "action": "add"
+     },
+     {
+      "name": "text",
+      "type": "string",
+      "action": "add"
+     },
+     {
+      "name": "anchor",
+      "type": "string",
+      "action": "add"
+     }
+    ]
+   },
+   {
+    "name": "NavItem",
+    "action": "create",
+    "fields": [
+     {
+      "name": "section",
+      "type": "string",
+      "action": "add"
+     },
+     {
+      "name": "section_title",
+      "type": "string",
+      "action": "add"
+     },
+     {
+      "name": "title",
+      "type": "string",
+      "action": "add"
+     },
+     {
+      "name": "slug",
+      "type": "string",
+      "action": "add"
+     },
+     {
+      "name": "description",
+      "type": "string",
+      "action": "add"
+     },
+     {
+      "name": "badge",
+      "type": "string",
+      "action": "add"
+     }
+    ]
+   },
+   {
+    "name": "SearchDoc",
+    "action": "create",
+    "fields": [
+     {
+      "name": "route",
+      "type": "string",
+      "action": "add"
+     },
+     {
+      "name": "title",
+      "type": "string",
+      "action": "add"
+     },
+     {
+      "name": "section",
+      "type": "string",
+      "action": "add"
+     },
+     {
+      "name": "body",
+      "type": "string",
+      "action": "add"
+     }
+    ]
+   },
+   {
+    "name": "Group",
+    "action": "create",
+    "fields": [
+     {
+      "name": "id",
+      "type": "string",
+      "action": "add"
+     },
+     {
+      "name": "label",
+      "type": "string",
+      "action": "add"
+     },
+     {
+      "name": "nav",
+      "type": "string",
+      "action": "add"
+     }
+    ]
+   }
+  ],
+  "flowDescription": "build.rs reads nav.json and resolves each page's source in content/ or the SpecDrive checkout, parses frontmatter and Markdown into a Page with a Toc, writes the generated values the src/model.rs types describe, and emits the search index plus per-route HTML; the wasm app reads those statics at runtime, rendering the sidebar from NavItem, the article from Page, and the search palette from SearchDoc."
+ },
+ "securityConsiderations": [
+  {
+   "requirementId": "NFR-004",
+   "description": "The renderer escapes raw HTML and event attributes before emitting page HTML; no content is trusted."
+  },
+  {
+   "requirementId": "NFR-009",
+   "description": "Every page head carries a meta Content-Security-Policy (default-src 'self'; script-src 'self'; frame-ancestors 'none') plus referrer no-referrer, since the static host cannot set headers."
+  },
+  {
+   "requirementId": "NFR-010",
+   "description": "Route slugs are validated against nav.json at build time and at request time; the search query is trimmed to 64 characters and rendered as text only."
+  },
+  {
+   "requirementId": "NFR-011",
+   "description": "Canonical URLs, sitemap entries, and asset URLs are HTTPS-only; no external font or script request exists."
+  }
+ ],
+ "performanceConsiderations": [
+  {
+   "requirementId": "NFR-001",
+   "strategy": "Pre-render so content paints before WASM loads; cap the payload at 900 kB compressed; system fonts; no client-side highlighter or Markdown parser."
+  },
+  {
+   "requirementId": "NFR-002",
+   "strategy": "Index titles, headings, and trimmed body text at build time; cap the compressed index at 300 kB and rank in memory with a linear scan over normalised tokens."
+  },
+  {
+   "requirementId": "NFR-006",
+   "strategy": "Cache cargo and dx in CI, build pages in a single pass, and fail the job when the docs build exceeds three minutes."
+  }
+ ],
+ "dependencies": [
+  {
+   "name": "dioxus",
+   "type": "library",
+   "action": "add",
+   "notes": "0.7.x, features: router, fullstack for SSG; pinned in Cargo.toml. skill: dioxus"
+  },
+  {
+   "name": "dioxus-cli (dx)",
+   "type": "external",
+   "action": "add",
+   "notes": "Build and serve tooling installed in CI and pinned to the Dioxus version; not a crate dependency of the site. skill: dioxus-cli"
+  },
+  {
+   "name": "pulldown-cmark",
+   "type": "library",
+   "action": "add",
+   "notes": "Build-time Markdown to HTML; raw HTML escaped by policy."
+  },
+  {
+   "name": "syntect",
+   "type": "library",
+   "action": "add",
+   "notes": "Build-time syntax highlighting, no client-side highlighter."
+  },
+  {
+   "name": "serde",
+   "type": "library",
+   "action": "add",
+   "notes": "Nav manifest and generated content deserialisation."
+  },
+  {
+   "name": "serde_json",
+   "type": "library",
+   "action": "add",
+   "notes": "Nav manifest, search index, and package.json version read."
+  },
+  {
+   "name": "web-sys",
+   "type": "library",
+   "action": "add",
+   "notes": "localStorage for the theme choice and scrollIntoView for anchors; declared under the wasm32 target table."
+  },
+  {
+   "name": "GitHub Pages",
+   "type": "external",
+   "action": "add",
+   "notes": "Static host via Actions deploy-pages; HTTPS enforced."
+  },
+  {
+   "name": "SpecDrive reference checkout",
+   "type": "internal",
+   "action": "add",
+   "notes": "docs/*.md, README.md, commands/manifest.json, src/index.js, package.json, and logo.png read at build time under SDRIVE_SRC; never copied."
+  }
+ ],
+ "risks": [
+  {
+   "description": "Dioxus 0.7 APIs move between releases.",
+   "mitigation": "Pin exact versions, isolate router and SSG usage in T2.1, upgrade deliberately."
+  },
+  {
+   "description": "The WASM payload grows past the budget.",
+   "mitigation": "Build-time rendering so content works before hydration; trim features and enforce the payload budget in T5.4."
+  },
+  {
+   "description": "A second toolchain slows CI.",
+   "mitigation": "Cache cargo and dx, and run the docs job only when docs paths change."
+  },
+  {
+   "description": "Prerendered HTML disagrees with the hydrated DOM.",
+   "mitigation": "One content pipeline and no runtime data fetching."
+  },
+  {
+   "description": "README, docs/*.md, and the site drift apart.",
+   "mitigation": "The site build compares nav targets, orphan files, CLI commands, and manifest commands; the package repo's docs check stays unchanged."
+  },
+  {
+   "description": "Third-party fonts add licence, privacy, and layout risk.",
+   "mitigation": "System font stack only; no external font or CDN requests."
+  },
+  {
+   "description": "The docs build breaks when the package repository moves files.",
+   "mitigation": "One expected-input list, fail fast naming the missing input and the resolved commit, and print the SHA in the footer and the deploy log."
+  }
+ ]
 }

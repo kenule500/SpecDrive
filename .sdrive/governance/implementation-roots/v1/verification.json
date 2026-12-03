@@ -1,0 +1,96 @@
+{
+  "feature": "implementation-roots",
+  "status": "pass",
+  "checkedAt": "2026-12-03T20:21:31.954Z",
+  "summary": {
+    "matched": 10,
+    "missing": 0,
+    "renamed": 0,
+    "extra": 0,
+    "withdrawn": 0
+  },
+  "roots": {
+    "conventional": [
+      "src"
+    ],
+    "declared": []
+  },
+  "items": {
+    "matched": [
+      {
+        "type": "component",
+        "name": "scripts/lib/verify-roots.js",
+        "action": "create",
+        "resolution": null,
+        "file": "scripts/lib/verify-roots.js"
+      },
+      {
+        "type": "component",
+        "name": "scripts/verify.js",
+        "action": "modify",
+        "resolution": null,
+        "file": "scripts/verify.js"
+      },
+      {
+        "type": "component",
+        "name": "schemas/plan.schema.json",
+        "action": "modify",
+        "resolution": null,
+        "file": "schemas/plan.schema.json"
+      },
+      {
+        "type": "component",
+        "name": "test/unit/verify-roots.test.js",
+        "action": "create",
+        "resolution": null,
+        "file": "test/unit/verify-roots.test.js"
+      },
+      {
+        "type": "component",
+        "name": "test/test-implementation-roots.js",
+        "action": "create",
+        "resolution": null,
+        "file": "test/test-implementation-roots.js"
+      },
+      {
+        "type": "component",
+        "name": "docs/commands.md",
+        "action": "modify",
+        "resolution": null,
+        "file": "docs/commands.md"
+      },
+      {
+        "type": "component",
+        "name": "README.md",
+        "action": "modify",
+        "resolution": null,
+        "file": "README.md"
+      },
+      {
+        "type": "component",
+        "name": "scripts/lib/resolution.js",
+        "action": "reuse",
+        "resolution": null,
+        "file": "scripts/lib/resolution.js"
+      },
+      {
+        "type": "component",
+        "name": "scripts/lib/governance-paths.js",
+        "action": "reuse",
+        "resolution": null,
+        "file": "scripts/lib/governance-paths.js"
+      },
+      {
+        "type": "component",
+        "name": "test/helpers/sandbox.js",
+        "action": "reuse",
+        "resolution": null,
+        "file": "test/helpers/sandbox.js"
+      }
+    ],
+    "missing": [],
+    "renamed": [],
+    "extra": [],
+    "withdrawn": []
+  }
+}

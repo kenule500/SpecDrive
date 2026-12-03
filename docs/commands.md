@@ -709,13 +709,38 @@ Detects:
 - Extra code not in the plan
 - Dependencies not installed
 
+A plan can also declare implementation roots outside the project:
+
+```json
+"architecture": {
+  "implementationRoots": ["../SpecDrive-docs"]
+}
+```
+
+Each declared root is scanned in full — the conventional folder list applies only
+to the project root — and its components are named relative to that root. A root
+that is missing, unreadable, absolute, or not a directory is reported as missing
+with the reason and fails the run; it is never skipped.
+
+Two name rules complete the check:
+
+- A component that names a file the scan could not produce — `build.rs`, `nav.json`,
+  `README.md` — matches when that file exists in the project root or in a declared
+  root.
+- A component that names a folder asserts its inventory: every scanned file beneath
+  it must be named by another component of the plan, so `content/` matches only
+  when every page in it is declared.
+  The claim is scoped to the root the folder was found in: declaring `src/main.rs`
+  under `../SpecDrive-docs` does not make `src/index.js` in the project root extra
+  work, even though both live in a folder called `src`.
+
 Writes a report to:
 
 ```text
 .sdrive/governance/<feature>/<version>/verification.json
 ```
 
-Returns exit code `1` if verification fails.
+Returns exit code `7` (`DRIFT`) if verification fails.
 
 Status values:
 
@@ -724,6 +749,9 @@ Status values:
 | `pass` | Everything matches |
 | `warn` | Extra code detected |
 | `fail` | Missing or renamed code detected |
+
+The report also records `roots.conventional` and `roots.declared`, the trees that
+were actually scanned, so a `pass` cannot be claimed against a tree nobody read.
 
 ---
 
