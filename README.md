@@ -22,7 +22,8 @@
   <a href="#quick-start">Quick start</a> ·
   <a href="#the-pipeline">How it works</a> ·
   <a href="#contents">Contents</a> ·
-  <a href="docs/commands.md">Command reference</a> ·
+  <a href="https://kenule500.github.io/specdrive-docs/">Docs site</a> ·
+<a href="docs/commands.md">Command reference</a> ·
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 

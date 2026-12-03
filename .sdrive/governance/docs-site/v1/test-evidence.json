@@ -1,0 +1,25 @@
+{
+  "feature": "docs-site",
+  "version": "v1",
+  "command": "npm test",
+  "source": "package.json scripts.test",
+  "exitCode": 0,
+  "timedOut": false,
+  "signal": null,
+  "commit": "ef8deef9fdb28b0caa29d24bfa890fb1c1b01bac",
+  "branch": "feature/docs-site",
+  "startedAt": "2026-12-03T21:34:11.217Z",
+  "finishedAt": "2026-12-03T21:35:40.553Z",
+  "durationMs": 89328,
+  "outputHash": "sha256:147616e9838bfdb56bd5ebb0b8a54e4c94b76289e9b57fa1343583dcba0905f3",
+  "summary": {
+    "passed": 192,
+    "failed": 0,
+    "skipped": 0,
+    "total": 192
+  },
+  "testIds": [],
+  "acIds": [],
+  "outputTail": ": 127.2932\n  type: 'test'\n  ...\n# Subtest: not_verified with a reason still blocks unless the project accepts it\nok 172 - not_verified with a reason still blocks unless the project accepts it\n  ---\n  duration_ms: 118.7732\n  type: 'test'\n  ...\n# Subtest: not_verified with a reason passes once the project accepts it\nok 173 - not_verified with a reason passes once the project accepts it\n  ---\n  duration_ms: 115.8573\n  type: 'test'\n  ...\n# Subtest: not_applicable needs a reason, because it is a claim someone made\nok 174 - not_applicable needs a reason, because it is a claim someone made\n  ---\n  duration_ms: 118.642\n  type: 'test'\n  ...\n# Subtest: not_applicable with a reason passes\nok 175 - not_applicable with a reason passes\n  ---\n  duration_ms: 124.7929\n  type: 'test'\n  ...\n# Subtest: a PASS verdict beside a fix-required high finding is a contradiction\nok 176 - a PASS verdict beside a fix-required high finding is a contradiction\n  ---\n  duration_ms: 137.2223\n  type: 'test'\n  ...\n# Subtest: performance is gated independently of security\nok 177 - performance is gated independently of security\n  ---\n  duration_ms: 108.9138\n  type: 'test'\n  ...\n# Subtest: writeJsonAtomic writes complete JSON\nok 178 - writeJsonAtomic writes complete JSON\n  ---\n  duration_ms: 21.8757\n  type: 'test'\n  ...\n# Subtest: mutateState persists and keeps a backup of the previous state\nok 179 - mutateState persists and keeps a backup of the previous state\n  ---\n  duration_ms: 293.7609\n  type: 'test'\n  ...\n# Subtest: mutateState refuses to write an invalid state\nok 180 - mutateState refuses to write an invalid state\n  ---\n  duration_ms: 72.3342\n  type: 'test'\n  ...\n# Subtest: withLock is exclusive\nok 181 - withLock is exclusive\n  ---\n  duration_ms: 130.5091\n  type: 'test'\n  ...\n# Subtest: a declared root resolves to the sibling checkout it names\nok 182 - a declared root resolves to the sibling checkout it names\n  ---\n  duration_ms: 6.4837\n  type: 'test'\n  ...\n# Subtest: a root that does not exist is an error with a reason, never a skip\nok 183 - a root that does not exist is an error with a reason, never a skip\n  ---\n  duration_ms: 2.0844\n  type: 'test'\n  ...\n# Subtest: a root may not be absolute and may not be a file\nok 184 - a root may not be absolute and may not be a file\n  ---\n  duration_ms: 2.4719\n  type: 'test'\n  ...\n# Subtest: the project root is dropped and duplicates appear once\nok 185 - the project root is dropped and duplicates appear once\n  ---\n  duration_ms: 2.876\n  type: 'test'\n  ...\n# Subtest: a root nested inside an accepted root is not walked twice\nok 186 - a root nested inside an accepted root is not walked twice\n  ---\n  duration_ms: 2.7036\n  type: 'test'\n  ...\n# Subtest: walkRoot keeps code and docs, and skips ignored folders and files\nok 187 - walkRoot keeps code and docs, and skips ignored folders and files\n  ---\n  duration_ms: 12.9675\n  type: 'test'\n  ...\n# Subtest: a root-level file resolves in the project root before a declared root\nok 188 - a root-level file resolves in the project root before a declared root\n  ---\n  duration_ms: 4.428\n  type: 'test'\n  ...\n# Subtest: a name that resolves to nothing stays null, so the rename fallback still runs\nok 189 - a name that resolves to nothing stays null, so the rename fallback still runs\n  ---\n  duration_ms: 0.9323\n  type: 'test'\n  ...\n# Subtest: a folder component is declared only when its inventory is declared\nok 190 - a folder component is declared only when its inventory is declared\n  ---\n  duration_ms: 1.5286\n  type: 'test'\n  ...\n# Subtest: a folder in another base is not evidence about this one\nok 191 - a folder in another base is not evidence about this one\n  ---\n  duration_ms: 1.2045\n  type: 'test'\n  ...\n# Subtest: names are normalised to slash-separated relative paths\nok 192 - names are normalised to slash-separated relative paths\n  ---\n  duration_ms: 0.2457\n  type: 'test'\n  ...\n1..192\n# tests 192\n# suites 0\n# pass 192\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 84883.3405\n\n",
+  "recordedAt": "2026-12-03T21:35:40.779Z"
+}

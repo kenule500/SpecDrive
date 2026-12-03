@@ -124,6 +124,17 @@
       "event": "test_passed",
       "prevHash": "e997701489deab9bea865c2d357d117ec245ac5d0dcd1a1c774eac85cf338f1d",
       "hash": "121b730551e08b61faa75858cbbf9ad6eb31ea5611bf42fd0faeae9ae347cb00"
+    },
+    {
+      "timestamp": "2026-12-03T21:35:40.792Z",
+      "actor": "kenule500",
+      "feature": "docs-site",
+      "version": "v1",
+      "total": 192,
+      "durationMs": 89328,
+      "event": "test_passed",
+      "prevHash": "121b730551e08b61faa75858cbbf9ad6eb31ea5611bf42fd0faeae9ae347cb00",
+      "hash": "b447765f95a696ed8f53c6bfab88d25b1f2cfb7b11b939bad9df2652025ff670"
     }
   ]
 }

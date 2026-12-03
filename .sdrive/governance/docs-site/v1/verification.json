@@ -1,9 +1,9 @@
 {
   "feature": "docs-site",
   "status": "pass",
-  "checkedAt": "2026-12-03T21:05:19.579Z",
+  "checkedAt": "2026-12-03T21:33:47.263Z",
   "summary": {
-    "matched": 85,
+    "matched": 87,
     "missing": 0,
     "renamed": 0,
     "extra": 0,
@@ -340,6 +340,20 @@
         "action": "create",
         "resolution": null,
         "file": "tools/prerender/src/main.rs"
+      },
+      {
+        "type": "component",
+        "name": "tools/perf/measure.js",
+        "action": "create",
+        "resolution": null,
+        "file": "tools/perf/measure.js"
+      },
+      {
+        "type": "component",
+        "name": "a11y.json",
+        "action": "create",
+        "resolution": null,
+        "file": "a11y.json"
       },
       {
         "type": "component",

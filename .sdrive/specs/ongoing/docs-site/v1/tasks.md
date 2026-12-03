@@ -40,7 +40,7 @@ Depends on: P1
   Implement main.rs with the Routable enum (/ , /docs/:section/:slug, catch-all), the layout Outlet, ServeConfig incremental rendering, and a static_routes server function listing every route.
   Requirements: FR-001, FR-013 · Acceptance: AC-001, AC-022
 
-- [ ] **T2.2** Build the sidebar with a mobile drawer
+- [x] **T2.2** Build the sidebar with a mobile drawer
   Sectioned sidebar with active-page highlighting, aria-current, collapsible sections, and a labelled drawer toggle below 768 px.
   Requirements: FR-003, FR-011, NFR-003 · Acceptance: AC-001, AC-018
 
@@ -60,7 +60,7 @@ Depends on: P1
 
 Depends on: P1, P2
 
-- [ ] **T3.1** Add copy-to-clipboard to code blocks
+- [x] **T3.1** Add copy-to-clipboard to code blocks
   A copy control per block using navigator.clipboard with a legacy fallback and an accessible live-region confirmation.
   Requirements: FR-009 · Acceptance: AC-009
 
@@ -84,31 +84,31 @@ Depends on: P1, P2
 
 Depends on: P2
 
-- [ ] **T4.1** Write overview and architecture pages
+- [x] **T4.1** Write overview and architecture pages
   What SpecDrive is, the pipeline, what a governed feature looks like on disk, and the directory structure, sourced from README.md and the system reference.
   Requirements: FR-016 · Acceptance: AC-023
 
-- [ ] **T4.2** Write getting-started and the end-to-end quickstart
+- [x] **T4.2** Write getting-started and the end-to-end quickstart
   Install, init, constitution, propose, approve, apply, test, review, and archive, with expected output and the resulting tree or gate state after every state change.
   Requirements: FR-005 · Acceptance: AC-005, AC-006
 
-- [ ] **T4.3** Write the CLI reference
+- [x] **T4.3** Write the CLI reference
   One section per registered command with purpose, usage, options, exit codes, and examples derived from docs/commands.md and the live --help output.
   Requirements: FR-006 · Acceptance: AC-007, AC-008
 
-- [ ] **T4.4** Write the slash-command and gate reference
+- [x] **T4.4** Write the slash-command and gate reference
   Every manifest command with its agent file, gates, validators, written artifacts, and permission rule.
   Requirements: FR-007 · Acceptance: AC-011, AC-012
 
-- [ ] **T4.5** Write governance deep dives
+- [x] **T4.5** Write governance deep dives
   Gates and approvals, traceability, schemas, versions and archive, evidence and review, and descoped work.
   Requirements: FR-016 · Acceptance: AC-023
 
-- [ ] **T4.6** Write the integration guides
+- [x] **T4.6** Write the integration guides
   Groups and waves, worktrees, batch mode, migrations, the MCP server and tools, team and permissions, the dashboard, and CI integration.
   Requirements: FR-016 · Acceptance: AC-023
 
-- [ ] **T4.7** Wire navigation and docs reuse
+- [x] **T4.7** Wire navigation and docs reuse
   Map README and docs/*.md from the reference checkout into nav sections, add the new guide pages under content/, and confirm every page is reachable and no page text is duplicated.
   Requirements: FR-002, FR-016, NFR-005, NFR-007 · Acceptance: AC-016, AC-023, AC-026
 
@@ -120,15 +120,15 @@ Depends on: P3, P4
   Per-page title, description, canonical, and Open Graph tags; sitemap.xml and robots.txt; HTTPS-only URLs; and a check that every page carries the CSP meta element.
   Requirements: FR-013, NFR-009, NFR-011 · Acceptance: AC-022, AC-032, AC-034
 
-- [ ] **T5.2** Run the accessibility pass
+- [x] **T5.2** Run the accessibility pass
   Landmarks, skip link, focus order, dialog semantics, contrast, and reduced motion, with an axe scan of five representative pages wired into CI.
   Requirements: FR-012, NFR-003 · Acceptance: AC-020
 
-- [ ] **T5.3** Harden no-JS and unknown-route behaviour
+- [x] **T5.3** Harden no-JS and unknown-route behaviour
   Confirm the prerendered HTML carries content and working links without JavaScript, and that 404.html is emitted and served with a 404 status.
   Requirements: FR-012, FR-014, NFR-005 · Acceptance: AC-024, AC-026
 
-- [ ] **T5.4** Enforce the performance budget
+- [x] **T5.4** Enforce the performance budget
   Measure initial compressed payload, LCP, and CLS on a representative page, then trim routes and features until the budget holds.
   Requirements: NFR-001 · Acceptance: AC-027
 
@@ -136,7 +136,7 @@ Depends on: P3, P4
   A GitHub Actions job in the docs repository that checks out SpecDrive at the pinned ref into _reference/SpecDrive, installs pinned Rust and dx, caches cargo and dx, runs the build and coverage checks, keeps the build under three minutes, then uploads and deploys the Pages artifact.
   Requirements: FR-015, NFR-006 · Acceptance: AC-021, AC-029
 
-- [ ] **T5.6** Link the site from the package README
+- [x] **T5.6** Link the site from the package README
   Add the published site URL to the specdrive-cli README, keep docs/*.md as the canonical sources, and confirm npm pack --dry-run contains no site files.
   Requirements: FR-020 · Acceptance: AC-035
 

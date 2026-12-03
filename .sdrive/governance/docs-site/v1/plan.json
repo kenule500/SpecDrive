@@ -235,6 +235,16 @@
     "description": "Starts the built server, asks it for every route from nav.json plus / and 404, writes one index.html per route into dist/, emits sitemap.xml and robots.txt from the same route list, and fails naming a route the server does not answer (FR-015, FR-018)."
    },
    {
+    "name": "tools/perf/measure.js",
+    "action": "create",
+    "description": "Dependency-free budget gate: sums the gzipped bytes the first page downloads and, with --browser, drives a headless Chromium over the DevTools protocol to record LCP and CLS. CI runs the payload check; the full run is what certifies the browser budgets."
+   },
+   {
+    "name": "a11y.json",
+    "action": "create",
+    "description": "pa11y-ci configuration with the axe runner over five representative pages at WCAG 2.2 AA; wired into the deploy workflow against the built dist."
+   },
+   {
     "name": ".github/workflows/pages.yml",
     "action": "create",
     "description": "Checks out SpecDrive at the pinned ref, installs the pinned Rust and dx, builds with --ssg --release, runs the prerender plus coverage and payload checks, uploads the Pages artifact, and deploys dist/ on pushes to main (FR-015, NFR-006)."

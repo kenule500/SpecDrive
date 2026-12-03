@@ -16,7 +16,9 @@ SpecDrive-docs/ # standalone repository, no npm package
 ├── content/ # pages written here (getting started, governance, operations, reference guides)
 ├── src/model.rs # Page, Toc, NavItem, SearchDoc, Group — the data model the build fills
 ├── src/main.rs # router, shell, landing, docs page, 404, inline components
-├── tools/prerender/ # fullstack server -> one index.html per route, sitemap.xml, robots.txt
+├── tools/prerender/ # fullstack server -> one index.html per route, sitemap.xml, robots.txt, 404.html
+├── tools/perf/measure.js # gzip payload budget plus LCP/CLS via headless Chromium
+├── a11y.json # pa11y-ci + axe over five representative pages
 └── .github/workflows/pages.yml # build, coverage and payload checks, Pages deploy
 ```
 
