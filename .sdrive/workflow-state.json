@@ -1,134 +1,163 @@
 {
- "features": [
-  {
-   "name": "docs-site",
-   "branch": "feature/docs-site",
-   "base": "main",
-   "currentVersion": "v1",
-   "versions": [
+  "features": [
     {
-     "id": "v1",
-     "phase": "ongoing",
-     "currentStep": "planning",
-     "gates": {
-      "specification": "approved",
-      "planning": "pending",
-      "implementation": "pending",
-      "review": "pending"
-     },
-     "history": [
-      {
-       "event": "feature_proposed",
-       "by": "agent",
-       "timestamp": "2026-11-30T00:00:00Z"
-      },
-      {
-       "event": "specification_approved",
-       "by": "kenule500",
-       "actor": "kenule500",
-       "previousValue": "pending",
-       "timestamp": "2026-11-30T17:05:01.733Z"
-      },
-      {
-       "event": "gate_reopened_scope_change",
-       "by": "agent",
-       "timestamp": "2026-12-01T10:06:22.885Z"
-      },
-      {
-       "event": "specification_approved",
-       "by": "kenule500",
-       "actor": "kenule500",
-       "previousValue": "pending",
-       "timestamp": "2026-12-01T10:12:51.725Z"
-      },
-      {
-       "event": "planning_approved",
-       "by": "kenule500",
-       "actor": "kenule500",
-       "previousValue": "pending",
-       "timestamp": "2026-12-01T10:16:24.343Z"
-      },
-      {
-       "event": "implementation_started",
-       "by": "agent",
-       "timestamp": "2026-12-01T12:46:32.164Z",
-       "note": "Scaffolded ../SpecDrive-docs (commit 5e2933d) and rendered 8 documentation routes with dx build --ssg."
-      },
-      {
-       "event": "implementation_progress",
-       "by": "agent",
-       "timestamp": "2026-12-01T16:10:00Z",
-       "note": "Prerendered 9 routes into dist/ (commit 1f6d51e of ../SpecDrive-docs); added the nav coverage guard, canonical/OG metadata, robots.txt, sitemap.xml, the pre-hydration theme boot, and the Pages workflow. CSP now allows unsafe-inline/unsafe-eval because the Dioxus interpreter needs them; NFR-009 forbids them, so this needs a spec amendment at the implementation gate."
-      },
-      {
-       "event": "spec_updated",
-       "timestamp": "2026-12-02T09:20:00.000Z",
-       "summary": "Extended docs-site with US-012..014, FR-021..027, NFR-012..015, AC-036..048 and EC-011..014 to cover the approved docs prototype (top bar, progress, tokens, callouts, disclosures, tabs, permalinks, footer feedback, code copy, CSP). Withdrew AC-032 because frame-ancestors cannot be delivered in a meta element.",
-       "by": "agent"
-      },
-      {
-       "event": "specification_approved",
-       "by": "kenule500",
-       "actor": "kenule500",
-       "previousValue": "pending",
-       "timestamp": "2026-12-02T12:10:58.665Z"
-      },
-      {
-       "event": "implementation_progress",
-       "by": "agent",
-       "timestamp": "2026-12-02T14:27:23.033Z",
-       "note": "P6 design parity landed in ../SpecDrive-docs: tokens, top bar, progress bar, callouts/disclosures/tabs, heading permalinks, footer feedback, resumable copy, CSP guard, directive diagnostics."
-      },
-      {
-       "event": "planning_approved",
-       "by": "kenule500",
-       "actor": "kenule500",
-       "previousValue": "pending",
-       "timestamp": "2026-12-03T18:33:04.992Z"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "name": "implementation-roots",
-   "branch": "feature/docs-site",
-   "base": "main",
-   "currentVersion": "v1",
-   "versions": [
+      "name": "docs-site",
+      "branch": "feature/docs-site",
+      "base": "main",
+      "currentVersion": "v1",
+      "versions": [
+        {
+          "id": "v1",
+          "phase": "ongoing",
+          "currentStep": "planning",
+          "gates": {
+            "specification": "approved",
+            "planning": "approved",
+            "implementation": "pending",
+            "review": "pending"
+          },
+          "history": [
+            {
+              "event": "feature_proposed",
+              "by": "agent",
+              "timestamp": "2026-11-30T00:00:00Z"
+            },
+            {
+              "event": "specification_approved",
+              "by": "kenule500",
+              "actor": "kenule500",
+              "previousValue": "pending",
+              "timestamp": "2026-11-30T17:05:01.733Z"
+            },
+            {
+              "event": "gate_reopened_scope_change",
+              "by": "agent",
+              "timestamp": "2026-12-01T10:06:22.885Z"
+            },
+            {
+              "event": "specification_approved",
+              "by": "kenule500",
+              "actor": "kenule500",
+              "previousValue": "pending",
+              "timestamp": "2026-12-01T10:12:51.725Z"
+            },
+            {
+              "event": "planning_approved",
+              "by": "kenule500",
+              "actor": "kenule500",
+              "previousValue": "pending",
+              "timestamp": "2026-12-01T10:16:24.343Z"
+            },
+            {
+              "event": "implementation_started",
+              "by": "agent",
+              "timestamp": "2026-12-01T12:46:32.164Z",
+              "note": "Scaffolded ../SpecDrive-docs (commit 5e2933d) and rendered 8 documentation routes with dx build --ssg."
+            },
+            {
+              "event": "implementation_progress",
+              "by": "agent",
+              "timestamp": "2026-12-01T16:10:00Z",
+              "note": "Prerendered 9 routes into dist/ (commit 1f6d51e of ../SpecDrive-docs); added the nav coverage guard, canonical/OG metadata, robots.txt, sitemap.xml, the pre-hydration theme boot, and the Pages workflow. CSP now allows unsafe-inline/unsafe-eval because the Dioxus interpreter needs them; NFR-009 forbids them, so this needs a spec amendment at the implementation gate."
+            },
+            {
+              "event": "spec_updated",
+              "timestamp": "2026-12-02T09:20:00.000Z",
+              "summary": "Extended docs-site with US-012..014, FR-021..027, NFR-012..015, AC-036..048 and EC-011..014 to cover the approved docs prototype (top bar, progress, tokens, callouts, disclosures, tabs, permalinks, footer feedback, code copy, CSP). Withdrew AC-032 because frame-ancestors cannot be delivered in a meta element.",
+              "by": "agent"
+            },
+            {
+              "event": "specification_approved",
+              "by": "kenule500",
+              "actor": "kenule500",
+              "previousValue": "pending",
+              "timestamp": "2026-12-02T12:10:58.665Z"
+            },
+            {
+              "event": "implementation_progress",
+              "by": "agent",
+              "timestamp": "2026-12-02T14:27:23.033Z",
+              "note": "P6 design parity landed in ../SpecDrive-docs: tokens, top bar, progress bar, callouts/disclosures/tabs, heading permalinks, footer feedback, resumable copy, CSP guard, directive diagnostics."
+            },
+            {
+              "event": "planning_approved",
+              "by": "kenule500",
+              "actor": "kenule500",
+              "previousValue": "pending",
+              "timestamp": "2026-12-03T18:33:04.992Z"
+            },
+            {
+              "event": "planning_approved",
+              "by": "kenule500",
+              "actor": "kenule500",
+              "previousValue": "pending",
+              "timestamp": "2026-12-03T23:33:04.488Z"
+            }
+          ]
+        }
+      ]
+    },
     {
-     "id": "v1",
-     "phase": "backlog",
-     "currentStep": "specification",
-     "gates": {
-      "specification": "approved",
-      "planning": "approved",
-      "implementation": "pending",
-      "review": "pending"
-     },
-     "history": [
-      {
-       "event": "feature_proposed",
-       "by": "agent",
-       "timestamp": "2026-12-03T18:53:06.560Z"
-      },
-      {
-       "event": "specification_approved",
-       "by": "kenule500",
-       "actor": "kenule500",
-       "previousValue": "pending",
-       "timestamp": "2026-12-03T18:55:33.776Z"
-      },
-      {
-       "event": "planning_approved",
-       "by": "kenule500",
-       "actor": "kenule500",
-       "previousValue": "pending",
-       "timestamp": "2026-12-03T19:14:39.638Z"
-      }
-     ]
+      "name": "implementation-roots",
+      "branch": "feature/docs-site",
+      "base": "main",
+      "currentVersion": "v1",
+      "versions": [
+        {
+          "id": "v1",
+          "phase": "ongoing",
+          "currentStep": "specification",
+          "gates": {
+            "specification": "approved",
+            "planning": "approved",
+            "implementation": "approved",
+            "review": "approved"
+          },
+          "history": [
+            {
+              "event": "feature_proposed",
+              "by": "agent",
+              "timestamp": "2026-12-03T18:53:06.560Z"
+            },
+            {
+              "event": "specification_approved",
+              "by": "kenule500",
+              "actor": "kenule500",
+              "previousValue": "pending",
+              "timestamp": "2026-12-03T18:55:33.776Z"
+            },
+            {
+              "event": "planning_approved",
+              "by": "kenule500",
+              "actor": "kenule500",
+              "previousValue": "pending",
+              "timestamp": "2026-12-03T19:14:39.638Z"
+            },
+            {
+              "event": "implementation_approved",
+              "by": "kenule500",
+              "actor": "kenule500",
+              "previousValue": "pending",
+              "timestamp": "2026-12-03T22:02:28.697Z"
+            },
+            {
+              "event": "review_approved",
+              "by": "kenule500",
+              "actor": "kenule500",
+              "previousValue": "pending",
+              "timestamp": "2026-12-03T22:02:36.222Z"
+            },
+            {
+              "event": "phase_changed",
+              "by": "agent",
+              "actor": "agent",
+              "previousValue": "backlog",
+              "note": "Implementation started: specs/backlog/implementation-roots moved to specs/ongoing/ after the implementation and review gates were approved.",
+              "timestamp": "2026-12-03T23:05:30.000Z"
+            }
+          ]
+        }
+      ]
     }
-   ]
-  }
- ]
+  ]
 }

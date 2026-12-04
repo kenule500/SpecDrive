@@ -53,6 +53,17 @@ It then creates:
 - Default config
 - `.sdrive/team.json`, with the current Git user as `admin`
 
+The resulting layout:
+
+```text
+.sdrive
+├── governance
+│   └── user-login
+│       └── v1
+├── mcp
+└── team.json
+```
+
 If Git is not configured, add yourself after init:
 
 ```bash
@@ -162,6 +173,22 @@ Then approve:
 
 - Gate 1: Spec + traceability
 - Gate 2: Plan + tasks
+
+Approve both gates from the terminal:
+
+```bash
+sdrive approve user-login specification
+sdrive approve user-login planning
+```
+
+Check the resulting state:
+
+```text
+Feature: user-login (v1)
+Phase: backlog
+Gates: specification ✓  planning ✓  implementation ·  review ·
+Next: /sdrive:apply
+```
 
 SpecDrive assigns the feature to `v1` automatically.
 
