@@ -127,7 +127,7 @@
       "versions": [
         {
           "id": "v1",
-          "phase": "ongoing",
+          "phase": "completed",
           "currentStep": "specification",
           "gates": {
             "specification": "approved",
@@ -176,6 +176,14 @@
               "previousValue": "backlog",
               "note": "Implementation started: specs/backlog/implementation-roots moved to specs/ongoing/ after the implementation and review gates were approved.",
               "timestamp": "2026-12-03T23:05:30.000Z"
+            },
+            {
+              "event": "feature_archived",
+              "by": "kenule500",
+              "from": "ongoing",
+              "version": "v1",
+              "mergeCommit": "01dedf3a0f63ff7052712772c2f1ff093f7efac2",
+              "timestamp": "2026-12-04T01:35:21.462Z"
             }
           ]
         }

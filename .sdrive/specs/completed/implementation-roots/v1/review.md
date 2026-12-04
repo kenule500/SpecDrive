@@ -2,11 +2,11 @@
 feature: implementation-roots
 version: v1
 status: PASS
-commit: 01dedf3a0f63ff7052712772c2f1ff093f7efac2
+commit: c505179244a7f293014d6acb2d495ea9eaad2e23
 base: main
 branch: feature/docs-site
 reviewedBy: agent
-reviewedAt: 2026-12-04T01:03:37.059Z
+reviewedAt: 2026-12-04T01:34:52.468Z
 coverage: 100
 ---
 
@@ -23,7 +23,7 @@ Verification scanned src: 10 matched, 0 missing, 0 extra. The 16-criterion accep
 ## 2. Evidence
 
 - Verification: `.sdrive/governance/implementation-roots/v1/verification.json`
-- Test evidence: `.sdrive/governance/implementation-roots/v1/test-evidence.json` (commit `01dedf3`, 256 passed / 0 failed / 0 skipped)
+- Test evidence: `.sdrive/governance/implementation-roots/v1/test-evidence.json` (commit `c505179`, 256 passed / 0 failed / 0 skipped)
 - Test report: `.sdrive/reports/tests/test-report-implementation-roots-v1-2026-12-04.md`
 - Acceptance suite: `test/test-implementation-roots-acceptance.js` (16 criteria, one named test each)
 
