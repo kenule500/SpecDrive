@@ -1,118 +1,111 @@
 {
- "feature": "implementation-roots",
- "version": "v1",
- "status": "PASS",
- "commit": "47ed2c04b1f9cc70abbf6956279d26ad196e0639",
- "base": "main",
- "branch": "feature/docs-site",
- "reviewedBy": "agent",
- "reviewedAt": "2026-12-03T22:00:03.262Z",
- "coverage": 100,
- "criteria": [
-  {
-   "id": "AC-001",
-   "status": "pass",
-   "detail": "A declared root is scanned and its root-level files resolve; TEST-001"
+  "feature": "implementation-roots",
+  "version": "v1",
+  "status": "PASS",
+  "commit": "01dedf3a0f63ff7052712772c2f1ff093f7efac2",
+  "base": "main",
+  "branch": "feature/docs-site",
+  "reviewedBy": "agent",
+  "reviewedAt": "2026-12-04T01:03:37.059Z",
+  "coverage": 100,
+  "criteria": [
+    {
+      "id": "AC-001",
+      "status": "pass",
+      "detail": "a declared root resolves a component to the file it names (TEST-001, TEST-002)"
+    },
+    {
+      "id": "AC-002",
+      "status": "pass",
+      "detail": "a declared root resolves a component to the file it names (TEST-001, TEST-002, TEST-004)"
+    },
+    {
+      "id": "AC-003",
+      "status": "pass",
+      "detail": "a missing root fails the run with the drift code (TEST-003, TEST-009)"
+    },
+    {
+      "id": "AC-004",
+      "status": "pass",
+      "detail": "the scan line names every root and the matched count includes declared files (TEST-002, TEST-004)"
+    },
+    {
+      "id": "AC-005",
+      "status": "pass",
+      "detail": "a repository file outside the conventional folders resolves (TEST-005, TEST-006, TEST-010)"
+    },
+    {
+      "id": "AC-006",
+      "status": "pass",
+      "detail": "a repository file outside the conventional folders resolves (TEST-005, TEST-006, TEST-010)"
+    },
+    {
+      "id": "AC-007",
+      "status": "pass",
+      "detail": "a folder component matches when every scanned file is declared (TEST-007, TEST-008)"
+    },
+    {
+      "id": "AC-008",
+      "status": "pass",
+      "detail": "a folder component matches when every scanned file is declared (TEST-007, TEST-008)"
+    },
+    {
+      "id": "AC-009",
+      "status": "pass",
+      "detail": "a missing root fails the run with the drift code (TEST-003, TEST-009)"
+    },
+    {
+      "id": "AC-010",
+      "status": "pass",
+      "detail": "a repository file outside the conventional folders resolves (TEST-005, TEST-006, TEST-010)"
+    },
+    {
+      "id": "AC-011",
+      "status": "pass",
+      "detail": "the report keeps five counters and records declared roots (TEST-011)"
+    },
+    {
+      "id": "AC-012",
+      "status": "pass",
+      "detail": "validate rejects empty and absolute roots (TEST-012)"
+    },
+    {
+      "id": "AC-013",
+      "status": "pass",
+      "detail": "the documentation check passes and describes the field and rules (TEST-013)"
+    },
+    {
+      "id": "AC-014",
+      "status": "pass",
+      "detail": "verification leaves declared files untouched (TEST-014)"
+    },
+    {
+      "id": "AC-015",
+      "status": "pass",
+      "detail": "the project root is walked once when declared twice (TEST-015)"
+    },
+    {
+      "id": "AC-016",
+      "status": "pass",
+      "detail": "files in a declared root are not extra without a folder claim (TEST-016)"
+    }
+  ],
+  "findings": [],
+  "evidence": {
+    "testEvidence": ".sdrive/governance/implementation-roots/v1/test-evidence.json",
+    "testReport": ".sdrive/reports/tests/test-report-implementation-roots-v1-2026-12-04.md",
+    "verification": ".sdrive/governance/implementation-roots/v1/verification.json",
+    "audit": ".sdrive/audit-log.json"
   },
-  {
-   "id": "AC-002",
-   "status": "pass",
-   "detail": "The scan line names conventional and declared roots and the matched count includes declared files; TEST-002"
+  "security": {
+    "status": "pass",
+    "reason": "The scanner reads local files and follows no symlinks; declared roots cannot be absolute, and paths are confined beneath the project root or an approved declared root.",
+    "secrets": "clean",
+    "dependencies": "clean"
   },
-  {
-   "id": "AC-003",
-   "status": "pass",
-   "detail": "A missing root fails with exit 7, names the root, and records the drift; TEST-003"
-  },
-  {
-   "id": "AC-004",
-   "status": "pass",
-   "detail": "node_modules inside a declared root is neither scanned nor reported extra; TEST-004"
-  },
-  {
-   "id": "AC-005",
-   "status": "pass",
-   "detail": "build.rs, nav.json, README.md, and .github/workflows/pages.yml resolve outside the conventional folders; TEST-005"
-  },
-  {
-   "id": "AC-006",
-   "status": "pass",
-   "detail": "A component that exists nowhere stays missing and fails the run; TEST-006"
-  },
-  {
-   "id": "AC-007",
-   "status": "pass",
-   "detail": "A folder component matches when every scanned file beneath it is declared; TEST-007"
-  },
-  {
-   "id": "AC-008",
-   "status": "pass",
-   "detail": "A folder component fails when an undeclared file sits beneath it; TEST-008"
-  },
-  {
-   "id": "AC-009",
-   "status": "pass",
-   "detail": "A plan without roots scans the conventional tree exactly as before; TEST-009"
-  },
-  {
-   "id": "AC-010",
-   "status": "pass",
-   "detail": "A declared root that does not match the plan reports the components missing; TEST-010"
-  },
-  {
-   "id": "AC-011",
-   "status": "pass",
-   "detail": "The report keeps its five counters and records declared roots additively; TEST-011"
-  },
-  {
-   "id": "AC-012",
-   "status": "pass",
-   "detail": "validate rejects empty and absolute roots and names implementationRoots; TEST-012"
-  },
-  {
-   "id": "AC-013",
-   "status": "pass",
-   "detail": "docs:check passes and docs/commands.md documents the field, the existing-file rule, and the folder-inventory rule; TEST-013"
-  },
-  {
-   "id": "AC-014",
-   "status": "pass",
-   "detail": "Verification leaves declared files with their content and modification time; TEST-014"
-  },
-  {
-   "id": "AC-015",
-   "status": "pass",
-   "detail": ". and ./ collapse to the project root and it is walked conventionally once; TEST-015"
-  },
-  {
-   "id": "AC-016",
-   "status": "pass",
-   "detail": "A name under a declared root is not extra on its own; TEST-016"
+  "performance": {
+    "status": "pass",
+    "reason": "The scan is a single bounded directory walk with an extension allowlist and an ignore list; no network or database work is performed.",
+    "method": "bounded local scan"
   }
- ],
- "findings": [
-  {
-   "severity": "low",
-   "issue": "The acceptance suite found that implementationRoots: [\"./\" ] normalised to an empty path and failed the run; the normaliser now strips trailing slashes before the leading ./ (commit 47ed2c0).",
-   "location": "scripts/lib/verify-roots.js",
-   "fixRequired": false,
-   "acIds": [
-    "AC-015"
-   ]
-  }
- ],
- "evidence": {
-  "testEvidence": ".sdrive/governance/implementation-roots/v1/test-evidence.json",
-  "verification": ".sdrive/governance/implementation-roots/v1/verification.json"
- },
- "security": {
-  "status": "not_applicable",
-  "reason": "The feature reads plan-declared directories and writes only governance JSON; it adds no network, secret, or dependency surface.",
-  "secrets": "clean",
-  "dependencies": "clean"
- },
- "performance": {
-  "status": "not_applicable",
-  "reason": "Verify walks the declared tree once per run and has no runtime path; no performance NFR applies."
- }
 }

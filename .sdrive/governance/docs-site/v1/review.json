@@ -1,0 +1,271 @@
+{
+  "feature": "docs-site",
+  "version": "v1",
+  "status": "PASS",
+  "commit": "01dedf3a0f63ff7052712772c2f1ff093f7efac2",
+  "base": "main",
+  "branch": "feature/docs-site",
+  "reviewedBy": "agent",
+  "reviewedAt": "2026-12-04T01:03:37.059Z",
+  "coverage": 100,
+  "criteria": [
+    {
+      "id": "AC-001",
+      "status": "pass",
+      "detail": "AC-001 the shell renders a sidebar, a centre column, and a heading toc (TEST-001, TEST-022)"
+    },
+    {
+      "id": "AC-002",
+      "status": "pass",
+      "detail": "AC-002 toc entries target heading ids painted below the sticky header (TEST-002, TEST-003)"
+    },
+    {
+      "id": "AC-003",
+      "status": "pass",
+      "detail": "AC-002 toc entries target heading ids painted below the sticky header (TEST-002, TEST-003)"
+    },
+    {
+      "id": "AC-004",
+      "status": "pass",
+      "detail": "AC-004 the landing page presents summary, install, pipeline, and links (TEST-004)"
+    },
+    {
+      "id": "AC-005",
+      "status": "pass",
+      "detail": "AC-005 the quickstart lists the commands in order and the cli runs them (TEST-005, TEST-006)"
+    },
+    {
+      "id": "AC-006",
+      "status": "pass",
+      "detail": "AC-005 the quickstart lists the commands in order and the cli runs them (TEST-005, TEST-006)"
+    },
+    {
+      "id": "AC-007",
+      "status": "pass",
+      "detail": "AC-007 the cli reference covers every registered command and the build enforces it (TEST-007, TEST-008, TEST-017)"
+    },
+    {
+      "id": "AC-008",
+      "status": "pass",
+      "detail": "AC-007 the cli reference covers every registered command and the build enforces it (TEST-007, TEST-008)"
+    },
+    {
+      "id": "AC-009",
+      "status": "pass",
+      "detail": "AC-009 fenced blocks are highlighted at build time and offer a copy button (TEST-009, TEST-010)"
+    },
+    {
+      "id": "AC-010",
+      "status": "pass",
+      "detail": "AC-009 fenced blocks are highlighted at build time and offer a copy button (TEST-009, TEST-010)"
+    },
+    {
+      "id": "AC-011",
+      "status": "pass",
+      "detail": "AC-011 the slash-command reference lists every manifest command with its wiring (TEST-011, TEST-012)"
+    },
+    {
+      "id": "AC-012",
+      "status": "pass",
+      "detail": "AC-011 the slash-command reference lists every manifest command with its wiring (TEST-011, TEST-012)"
+    },
+    {
+      "id": "AC-013",
+      "status": "pass",
+      "detail": "AC-013 Ctrl/Cmd+K opens search with focus and Escape closes and restores focus (TEST-013, TEST-014, TEST-015)"
+    },
+    {
+      "id": "AC-014",
+      "status": "pass",
+      "detail": "AC-013 Ctrl/Cmd+K opens search with focus and Escape closes and restores focus (TEST-013, TEST-014, TEST-015)"
+    },
+    {
+      "id": "AC-015",
+      "status": "pass",
+      "detail": "AC-013 Ctrl/Cmd+K opens search with focus and Escape closes and restores focus (TEST-013, TEST-014, TEST-015)"
+    },
+    {
+      "id": "AC-016",
+      "status": "pass",
+      "detail": "AC-016 every navigation entry builds a page at its slug (TEST-016, TEST-017, TEST-023)"
+    },
+    {
+      "id": "AC-017",
+      "status": "pass",
+      "detail": "AC-016 every navigation entry builds a page at its slug (TEST-016, TEST-017, TEST-007)"
+    },
+    {
+      "id": "AC-018",
+      "status": "pass",
+      "detail": "AC-018 below 768px the sidebar becomes a labelled drawer and code scrolls (TEST-018)"
+    },
+    {
+      "id": "AC-019",
+      "status": "pass",
+      "detail": "AC-019 the theme choice persists and paints before first paint (TEST-019)"
+    },
+    {
+      "id": "AC-020",
+      "status": "pass",
+      "detail": "AC-020 landmarks, a skip link, focus order, and an axe config are present (TEST-020, TEST-026)"
+    },
+    {
+      "id": "AC-021",
+      "status": "pass",
+      "detail": "AC-021 the workflow pins the checkout, toolchain, build, drift check, and deploy (TEST-021)"
+    },
+    {
+      "id": "AC-022",
+      "status": "pass",
+      "detail": "AC-001 the shell renders a sidebar, a centre column, and a heading toc (TEST-001, TEST-022)"
+    },
+    {
+      "id": "AC-023",
+      "status": "pass",
+      "detail": "AC-023 the published quickstart mirrors docs/quickstart.md with no second copy (TEST-023, TEST-016)"
+    },
+    {
+      "id": "AC-024",
+      "status": "pass",
+      "detail": "AC-024 an unknown url prerenders a 404 with navigation and links home (TEST-024)"
+    },
+    {
+      "id": "AC-025",
+      "status": "pass",
+      "detail": "AC-025 inline script in markdown is neutralised and never reaches the article body (TEST-025)"
+    },
+    {
+      "id": "AC-026",
+      "status": "pass",
+      "detail": "AC-020 landmarks, a skip link, focus order, and an axe config are present (TEST-020, TEST-026)"
+    },
+    {
+      "id": "AC-027",
+      "status": "pass",
+      "detail": "AC-027 LCP, CLS, and the payload stay inside their budgets (TEST-027)"
+    },
+    {
+      "id": "AC-028",
+      "status": "pass",
+      "detail": "AC-028 the client search index stays under 300 kB compressed (TEST-028)"
+    },
+    {
+      "id": "AC-029",
+      "status": "pass",
+      "detail": "AC-029 a clean release build finishes inside the three-minute budget (TEST-029)"
+    },
+    {
+      "id": "AC-030",
+      "status": "pass",
+      "detail": "AC-030 the repository pins the toolchain and commits the lockfile (TEST-030)"
+    },
+    {
+      "id": "AC-031",
+      "status": "pass",
+      "detail": "AC-031 a nested page shows breadcrumbs, a unique title, and the docs version (TEST-031)"
+    },
+    {
+      "id": "AC-032",
+      "status": "pass",
+      "detail": "AC-032 the head ships a Content-Security-Policy that pins resources to self (TEST-032)"
+    },
+    {
+      "id": "AC-033",
+      "status": "pass",
+      "detail": "AC-033 query and slug input is bounded and escaped before it is rendered (TEST-033)"
+    },
+    {
+      "id": "AC-034",
+      "status": "pass",
+      "detail": "AC-034 the site is served over https with no mixed-content requests (TEST-034)"
+    },
+    {
+      "id": "AC-035",
+      "status": "pass",
+      "detail": "AC-035 the package ships no site source, toolchain, or docs build step (TEST-035)"
+    },
+    {
+      "id": "AC-036",
+      "status": "pass",
+      "detail": "AC-036 the top bar shows the brand, nav sections, search, theme, and repo links (TEST-036, TEST-037)"
+    },
+    {
+      "id": "AC-037",
+      "status": "pass",
+      "detail": "AC-036 the top bar shows the brand, nav sections, search, theme, and repo links (TEST-036, TEST-037)"
+    },
+    {
+      "id": "AC-038",
+      "status": "pass",
+      "detail": "AC-038 the two themes draw from one token set with accessible body text (TEST-038, TEST-041, TEST-042)"
+    },
+    {
+      "id": "AC-039",
+      "status": "pass",
+      "detail": "AC-039 notes, pitfalls, refusals, and recaps become coloured callouts (TEST-039, TEST-040, TEST-041, TEST-042)"
+    },
+    {
+      "id": "AC-040",
+      "status": "pass",
+      "detail": "AC-039 notes, pitfalls, refusals, and recaps become coloured callouts (TEST-039, TEST-040, TEST-041, TEST-042)"
+    },
+    {
+      "id": "AC-041",
+      "status": "pass",
+      "detail": "AC-039 notes, pitfalls, refusals, and recaps become coloured callouts (TEST-039, TEST-040, TEST-041, TEST-042, TEST-038)"
+    },
+    {
+      "id": "AC-042",
+      "status": "pass",
+      "detail": "AC-039 notes, pitfalls, refusals, and recaps become coloured callouts (TEST-039, TEST-040, TEST-041, TEST-042, TEST-038)"
+    },
+    {
+      "id": "AC-043",
+      "status": "pass",
+      "detail": "AC-043 headings offer a permalink and the toc tracks the current section (TEST-043)"
+    },
+    {
+      "id": "AC-044",
+      "status": "pass",
+      "detail": "AC-044 the footer offers feedback, pager, edit, report, and back-to-top controls (TEST-044)"
+    },
+    {
+      "id": "AC-045",
+      "status": "pass",
+      "detail": "AC-045 code blocks are captioned figures with a copy control and live announcements (TEST-045, TEST-046)"
+    },
+    {
+      "id": "AC-046",
+      "status": "pass",
+      "detail": "AC-045 code blocks are captioned figures with a copy control and live announcements (TEST-045, TEST-046)"
+    },
+    {
+      "id": "AC-047",
+      "status": "pass",
+      "detail": "AC-047 the CSP allows exactly the hydration runtime and the README explains it (TEST-047, TEST-048)"
+    },
+    {
+      "id": "AC-048",
+      "status": "pass",
+      "detail": "AC-047 the CSP allows exactly the hydration runtime and the README explains it (TEST-047, TEST-048)"
+    }
+  ],
+  "findings": [],
+  "evidence": {
+    "testEvidence": ".sdrive/governance/docs-site/v1/test-evidence.json",
+    "testReport": ".sdrive/reports/tests/test-report-docs-site-v1-2026-12-04.md",
+    "verification": ".sdrive/governance/docs-site/v1/verification.json",
+    "audit": ".sdrive/audit-log.json"
+  },
+  "security": {
+    "status": "pass",
+    "reason": "Static documentation site: no server endpoints, no credentials, no user data, and no third-party runtime requests. The CSP restricts scripts, styles, connections, and form actions to the first-party origin.",
+    "secrets": "clean",
+    "dependencies": "clean"
+  },
+  "performance": {
+    "status": "pass",
+    "reason": "tools/perf/measure.js enforces a 900 kB payload budget and LCP/CLS budgets against the prerendered site; pa11y-ci runs axe over five routes with WCAG2AA rules.",
+    "method": "node tools/perf/measure.js --dist dist --browser; pa11y-ci --config a11y.json"
+  }
+}

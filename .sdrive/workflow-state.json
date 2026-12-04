@@ -8,13 +8,13 @@
       "versions": [
         {
           "id": "v1",
-          "phase": "ongoing",
+          "phase": "completed",
           "currentStep": "planning",
           "gates": {
             "specification": "approved",
             "planning": "approved",
-            "implementation": "pending",
-            "review": "pending"
+            "implementation": "approved",
+            "review": "approved"
           },
           "history": [
             {
@@ -92,6 +92,28 @@
               "actor": "kenule500",
               "previousValue": "pending",
               "timestamp": "2026-12-03T23:33:04.488Z"
+            },
+            {
+              "event": "implementation_approved",
+              "by": "kenule500",
+              "actor": "kenule500",
+              "previousValue": "pending",
+              "timestamp": "2026-12-04T00:49:24.770Z"
+            },
+            {
+              "event": "review_approved",
+              "by": "kenule500",
+              "actor": "kenule500",
+              "previousValue": "pending",
+              "timestamp": "2026-12-04T01:17:39.057Z"
+            },
+            {
+              "event": "feature_archived",
+              "by": "kenule500",
+              "from": "ongoing",
+              "version": "v1",
+              "mergeCommit": "01dedf3a0f63ff7052712772c2f1ff093f7efac2",
+              "timestamp": "2026-12-04T01:24:21.492Z"
             }
           ]
         }
