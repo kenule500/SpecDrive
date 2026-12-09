@@ -11,6 +11,13 @@ a major release with a migration.
 
 ## Unreleased
 
+**The documentation is published at <https://specdrive-docs.vercel.app/>.**
+
+The README and the `homepage` field pointed at a GitHub Pages address that never
+answered, because the docs repository is private and Pages needs a public one. Both
+now name the site that is actually serving. Nothing to run after upgrading; the CLI
+is unchanged.
+
 ## 1.1.0 — 2026-11-19
 
 **Every command finishes its whole work list in one run, and the mechanical gates can move at agent speed.**
