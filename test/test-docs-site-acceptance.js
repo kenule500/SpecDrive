@@ -477,7 +477,7 @@ test("TEST-035 AC-035 the package ships no site source, toolchain, or docs build
   assert.ok(!fs.existsSync(path.join(REPO, "Cargo.toml")) && !fs.existsSync(path.join(REPO, "Dioxus.toml")));
   assert.ok(!fs.existsSync(path.join(REPO, "assets", "app.css")) && !fs.existsSync(path.join(REPO, "src", "main.rs")));
   assert.ok(!JSON.stringify(pkg.scripts || {}).includes("dx build"));
- assert.ok(PACKAGE_README.includes("https://kenule500.github.io/specdrive-docs/"), "README links the docs site");
+ assert.ok(PACKAGE_README.includes("https://specdrive-docs.vercel.app/"), "README links the docs site");
 });
 
 test("TEST-036 AC-036 the top bar shows the brand, nav sections, search, theme, and repo links", () => {

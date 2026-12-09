@@ -63,7 +63,7 @@
     "type": "git",
     "url": "git+https://github.com/kenule500/SpecDrive.git"
   },
-  "homepage": "https://github.com/kenule500/SpecDrive#readme",
+  "homepage": "https://specdrive-docs.vercel.app/",
   "bugs": {
     "url": "https://github.com/kenule500/SpecDrive/issues"
   }

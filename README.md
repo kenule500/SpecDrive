@@ -11,6 +11,10 @@
 </p>
 
 <p align="center">
+  <strong>Documentation: <a href="https://specdrive-docs.vercel.app/">specdrive-docs.vercel.app</a></strong>
+</p>
+
+<p align="center">
   <a href="https://www.npmjs.com/package/specdrive-cli"><img alt="npm version" src="https://img.shields.io/npm/v/specdrive-cli?logo=npm&label=npm&color=cb3837"></a>
   <a href="#prerequisites"><img alt="node" src="https://img.shields.io/badge/node-%E2%89%A518-339933?logo=node.js&logoColor=white"></a>
   <a href="LICENSE"><img alt="license" src="https://img.shields.io/badge/license-MIT-blue"></a>
@@ -22,7 +26,7 @@
   <a href="#quick-start">Quick start</a> ·
   <a href="#the-pipeline">How it works</a> ·
   <a href="#contents">Contents</a> ·
-  <a href="https://kenule500.github.io/specdrive-docs/">Docs site</a> ·
+  <a href="https://specdrive-docs.vercel.app/">Docs site</a> ·
 <a href="docs/commands.md">Command reference</a> ·
   <a href="CHANGELOG.md">Changelog</a>
 </p>
