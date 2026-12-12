@@ -69,9 +69,11 @@ function record(id, ac, title) {
 // SpecDrive alone, so without that checkout there is nothing to assert - reading
 // its assets at load time used to abort the whole run. Skip the suite and say why.
 if (!fs.existsSync(DOCS)) {
-  test("docs site acceptance suite", { skip: `SpecDrive-docs is not checked out at ${DOCS}` }, () => {});
-  // process.exit, not `return`: this file is parsed as a script by scripts/check-syntax.js,
-  // where a top-level return is a syntax error even though Node's module wrapper allows it.
+  // Announce the skip at load time. Under `node --test` a `skip:` option would work, but
+  // this file is also run as a plain script, where nothing would be reported at all.
+  // process.exit, not `return`: scripts/check-syntax.js parses this file as a script, where
+  // a top-level return is a syntax error even though Node's module wrapper allows it.
+  console.log(`SKIP docs site acceptance suite - SpecDrive-docs is not checked out at ${DOCS}`);
   process.exit(0);
 }
 
