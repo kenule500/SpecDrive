@@ -82,6 +82,7 @@ function normalizeName(value) {
   .trim()
   .replace(/\\/g, "/")
   .replace(/\/{2,}/g, "/")
+  // Strip the leading ./ before the trailing slashes: "a/./" must not lose its dot rule.
   .replace(/^\.\//, "")
   .replace(/\/+$/, "");
 }
