@@ -47,6 +47,16 @@ function build({ report = false, review = true, base = "develop" } = {}) {
   fs.writeFileSync(path.join(spec, "tasks.md"), "# Tasks\n");
   if (review) fs.writeFileSync(path.join(spec, "review.md"), "Status: PASS\n");
 
+  // Archive re-reads the task list, so a complete feature has to have one.
+  fs.writeFileSync(
+    path.join(gov, "tasks.json"),
+    JSON.stringify({
+      feature: FEATURE,
+      version: 1,
+      phases: [{ phaseId: "P1", name: "Work", tasks: [{ id: "T1.1", title: "The work", completed: true }] }]
+    })
+  );
+
   fs.writeFileSync(
     path.join(gov, "spec.json"),
     JSON.stringify({

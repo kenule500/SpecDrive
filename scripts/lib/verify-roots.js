@@ -82,9 +82,10 @@ function normalizeName(value) {
   .trim()
   .replace(/\\/g, "/")
   .replace(/\/{2,}/g, "/")
-  // Strip the leading ./ before the trailing slashes: "a/./" must not lose its dot rule.
-  .replace(/^\.\//, "")
-  .replace(/\/+$/, "");
+  // Order matters: stripping the trailing slash first leaves "." from "./", so a
+  // declared root of "./" stops collapsing onto the project root.
+  .replace(/\/+$/, "")
+  .replace(/^\.\//, "");
 }
 
 function isAbsoluteEntry(value) {
