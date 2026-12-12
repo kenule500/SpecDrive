@@ -3130,12 +3130,35 @@ function renderDetailSummary() {
 
   let total = 0;
   let done = 0;
+  let pending = 0;
   detailData.versions.forEach(({ tasks }) => {
-    total += tasks.summary?.total || 0;
-    done += tasks.summary?.completed || 0;
+    if (!tasks.summary) return;
+    total += tasks.summary.total || 0;
+    done += tasks.summary.completed || 0;
+    // Taken from the summary rather than re-derived as total - done: descoped tasks are
+    // neither, so the subtraction counted them as outstanding and the badge disagreed
+    // with the per-version chips right above it.
+    pending += tasks.summary.pending || 0;
   });
-  const pending = total - done;
-  const percent = total === 0 ? 0 : Math.round((done / total) * 100);
+  const actionable = pending + done;
+  const percent = actionable === 0 ? 0 : Math.round((done / actionable) * 100);
+
+  // Say it once, above the numbers, so a count of "unfinished at archive" is not read as
+  // work waiting on someone.
+  const banner = document.getElementById("detail-retired-banner");
+  if (banner) {
+    const closed = detailData.versions.filter(({ version }) => version.phase === "completed");
+    const current = detailData.versions.find(
+      ({ version }) => detailFeature && version.id === detailFeature.currentVersion
+    );
+    const isRetired = !!current && current.version.phase === "completed";
+    banner.hidden = !isRetired;
+    if (isRetired) {
+      banner.textContent =
+        `This feature is archived${closed.length ? ` (${closed.map(({ version }) => version.id).join(", ")})` : ""}. ` +
+        "Nothing here is awaiting approval: the remaining counts are what the closed version shipped without.";
+    }
+  }
 
   container.innerHTML = `
     <div class="modal-stat">
@@ -3176,11 +3199,21 @@ function renderDetailBody() {
   let renderedVersions = 0;
   let totalVisible = 0;
 
+  const retired = [];
+
   for (const { version, tasks } of detailData.versions) {
     if (filters.version && version.id !== filters.version) continue;
 
     const isCurrent = detailFeature && version.id === detailFeature.currentVersion;
     const s = tasks.summary || { total: 0, completed: 0, pending: 0, percent: 0 };
+
+    // An archived version is history, not a queue. Its remaining tasks are the ones it
+    // shipped without - showing them under "All phases" made a closed feature look like
+    // live work, and a "Pending" filter over it looked like a bug. Summarised instead.
+    if (version.phase === "completed" && !filters.version) {
+      if (s.pending > 0 || s.descoped > 0) retired.push({ version, s });
+      continue;
+    }
 
     const phaseBlocks = [];
     let versionTaskCount = 0;
@@ -3265,7 +3298,41 @@ function renderDetailBody() {
   }
 
   container.innerHTML = "";
+
+  if (retired.length) {
+    const note = document.createElement("div");
+    note.className = "detail-version detail-version-retired";
+    note.innerHTML = retired
+      .map(
+        ({ version, s }) => `
+        <div class="detail-version-head">
+          <span class="version-id">
+            <span class="chip slate">archived</span>
+            ${escapeHtml(version.id)}
+          </span>
+          <span class="detail-version-counts">
+            <span class="chip green">${s.completed} done</span>
+            ${s.pending ? `<span class="chip amber">${s.pending} unfinished at archive</span>` : ""}
+            ${s.descoped ? `<span class="chip slate">${s.descoped} descoped</span>` : ""}
+          </span>
+        </div>
+        <div class="li-meta">
+          Archived. Its task list is kept as history and is no longer shown as queue work.
+          ${s.pending ? `The ${s.pending} task${s.pending === 1 ? "" : "s"} above were still marked incomplete when the version closed.` : ""}
+          Pick the version above to read them.
+        </div>
+        `
+      )
+      .join("");
+    frag.appendChild(note);
+  }
+
   if (renderedVersions === 0) {
+    if (retired.length) {
+      container.appendChild(frag);
+      setDetailTabCount("tasks", 0);
+      return;
+    }
     container.innerHTML = `<div class="panel-loading">No tasks match the current filters.</div>`;
     setDetailTabCount("tasks", 0);
     return;

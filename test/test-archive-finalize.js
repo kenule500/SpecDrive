@@ -101,6 +101,17 @@ function seedFeature(root, { gates = ALL_APPROVED, traceability = true, reviewMd
     })
   );
 
+  // A complete feature has a finished task list: archive re-reads it, and the implementation
+  // gate never approved a version without one.
+  fs.writeFileSync(
+    path.join(govDir, "tasks.json"),
+    JSON.stringify({
+      feature: FEATURE,
+      version: 1,
+      phases: [{ phaseId: "P1", name: "Work", tasks: [{ id: "T1.1", title: "The work", completed: true }] }]
+    })
+  );
+
   if (traceability) {
     fs.writeFileSync(
       path.join(govDir, "traceability.json"),
@@ -250,6 +261,65 @@ console.log("=== archive finalization tests ===\n");
 
   check("REFUSES to finalize when no test report exists", r.status !== 0, r.output);
   check("  ...telling the user to run /sdrive:test", /sdrive:test/.test(r.output), r.output);
+}
+
+// ---------------------------------------------------------------------------
+// 4c - an approval is a stored key, so the task count is re-read here
+//
+// The implementation gate checks tasks.json once, when it is approved. Nothing used to
+// look at the file again, so a feature could archive with unfinished tasks - a real one
+// closed with 14 open. Archive is the last moment it can be caught.
+// ---------------------------------------------------------------------------
+{
+  const root = newRepo();
+  const govDir = sdrive(root, "governance", FEATURE, VERSION);
+  const tasksFile = path.join(govDir, "tasks.json");
+  const writeTasks = (tasks) =>
+    fs.writeFileSync(
+      tasksFile,
+      JSON.stringify({ feature: FEATURE, version: 1, phases: [{ phaseId: "P1", name: "Work", tasks }] })
+    );
+
+  writeTasks([{ id: "T1.1", title: "Done work", completed: true }]);
+
+  check(
+    "precondition: a fully completed task list is archivable",
+    run(root, ["archive:check", FEATURE]).status === 0,
+    run(root, ["archive:check", FEATURE]).output
+  );
+
+  writeTasks([
+    { id: "T1.1", title: "Done work", completed: true },
+    { id: "T1.2", title: "Never done", completed: false }
+  ]);
+
+  const before = fs.readFileSync(statePath(root), "utf8");
+  const r = run(root, ["archive:finalize", FEATURE]);
+
+  check("REFUSES to finalize while tasks.json has unfinished work", r.status !== 0, r.output);
+  check("  ...naming the count", /1 of 2 tasks are still incomplete/.test(r.output), r.output);
+  check("  ...leaving the version ongoing", version(root).phase === "ongoing");
+  check("  ...writing nothing at all", fs.readFileSync(statePath(root), "utf8") === before);
+  check("  ...leaving the spec where it was", specFolderExists(root, "ongoing") && !specFolderExists(root, "completed"));
+
+  // A descope is a decision, not a gap: it must be able to close the lifecycle.
+  writeTasks([
+    { id: "T1.1", title: "Done work", completed: true },
+    {
+      id: "T1.2",
+      title: "Descoped work",
+      completed: false,
+      resolution: { kind: "deferred", reason: "Blocked on a partner API that was never published." }
+    }
+  ]);
+
+  const descoped = run(root, ["archive:check", FEATURE]);
+  check("allows a descoped task to reach archive", descoped.status === 0, descoped.output);
+
+  // The implementation gate insists on tasks.json; archive must not be the weaker check.
+  fs.rmSync(tasksFile);
+  const missing = run(root, ["archive:check", FEATURE]);
+  check("REFUSES when tasks.json is missing", missing.status !== 0, missing.output);
 }
 
 // ---------------------------------------------------------------------------
