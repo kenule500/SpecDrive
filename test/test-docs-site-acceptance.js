@@ -65,6 +65,16 @@ function record(id, ac, title) {
   console.log(id + " " + ac + " " + title);
 }
 
+// This suite asserts against the sibling SpecDrive-docs repository. CI checks out
+// SpecDrive alone, so without that checkout there is nothing to assert - reading
+// its assets at load time used to abort the whole run. Skip the suite and say why.
+if (!fs.existsSync(DOCS)) {
+  test("docs site acceptance suite", { skip: `SpecDrive-docs is not checked out at ${DOCS}` }, () => {});
+  // process.exit, not `return`: this file is parsed as a script by scripts/check-syntax.js,
+  // where a top-level return is a syntax error even though Node's module wrapper allows it.
+  process.exit(0);
+}
+
 test.before(() => {
   if (process.env.SDRIVE_ACCEPTANCE_SKIP_BUILD === "1") return;
   const started = Date.now();

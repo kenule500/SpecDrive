@@ -1052,5 +1052,6 @@ module.exports = {
   auditBlockers,
   contradictionBlockers,
   testEvidencePolicy,
-  checkGateRequirements
+  checkGateRequirements,
+  countTasks
 };

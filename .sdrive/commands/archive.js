@@ -18,7 +18,8 @@
 const fs = require("fs");
 const path = require("path");
 
-const { GATE_ORDER, GATE_APPROVED, SPEC_STAGES, findSpecLocation, checkGateRequirements, resolveVersion, isGateApprovedFor, gateStatusFor } = require("./gates");
+const { GATE_ORDER, GATE_APPROVED, SPEC_STAGES, findSpecLocation, checkGateRequirements, countTasks, resolveVersion, isGateApprovedFor, gateStatusFor } = require("./gates");
+const { describeResolved } = require("../scripts/lib/resolution");
 
 function readJson(file) {
   try {
@@ -198,6 +199,33 @@ function checkFeature(root, featureName) {
       `No test report for ${featureName} ${version.id} (expected ${reportPrefix}<date>.md in .sdrive/reports/tests/) - the tests have not been run. ` +
         `Run \`/sdrive:test ${featureName}\` first, then re-run \`sdrive archive:check ${featureName}\`.`
     );
+  }
+
+  // Re-count the tasks. The implementation gate enforced this when it was approved, but an
+  // approval is a stored key, not a live measurement: tasks.json can grow after it (scope
+  // added mid-flight, a re-plan) and nothing used to look at the file again. That is how v1
+  // of a feature here archived with 14 of its tasks still unfinished - every gate said
+  // approved, so archive did not ask. Described the same way as the gate so the two agree.
+  const tasksPath = path.join(root, ".sdrive", "governance", featureName, version.id, "tasks.json");
+  const tasksData = readJson(tasksPath);
+  const tasks = countTasks(tasksData);
+
+  if (!tasksData) {
+    blockers.push(
+      `Missing tasks.json for ${featureName} ${version.id} - the implementation gate requires it to certify finished work.`
+    );
+  }
+
+  if (tasks.outstanding > 0) {
+    blockers.push(
+      `${tasks.outstanding} of ${tasks.total} tasks are still incomplete in tasks.json` +
+        (tasks.resolved > 0 ? ` (${tasks.done} completed, ${tasks.resolved} descoped).` : ".") +
+        ` Finish them, or record a \`resolution.reason\` on each one that was descoped, then re-run \`sdrive archive:check ${featureName}\`.`
+    );
+  }
+
+  if (tasks.resolved > 0) {
+    warnings.push(describeResolved(tasks.resolvedTasks, "tasks"));
   }
 
   // The branch this feature came from is what it must go back to. When `base` is missing
