@@ -3130,17 +3130,17 @@ function renderDetailSummary() {
 
   let total = 0;
   let done = 0;
-  let pending = 0;
+  // A resolved task was durably withdrawn for this version, so it is neither outstanding work
+  // nor a failure to finish it. Derived here rather than read from summary.pending so the
+  // badge stays right against a server that predates the descoped count.
+  let actionable = 0;
   detailData.versions.forEach(({ tasks }) => {
-    if (!tasks.summary) return;
-    total += tasks.summary.total || 0;
-    done += tasks.summary.completed || 0;
-    // Taken from the summary rather than re-derived as total - done: descoped tasks are
-    // neither, so the subtraction counted them as outstanding and the badge disagreed
-    // with the per-version chips right above it.
-    pending += tasks.summary.pending || 0;
+    const s = tasks.summary || {};
+    total += s.total || 0;
+    done += s.completed || 0;
+    actionable += Math.max(0, (s.total || 0) - (s.descoped || 0));
   });
-  const actionable = pending + done;
+  const pending = Math.max(0, actionable - done);
   const percent = actionable === 0 ? 0 : Math.round((done / actionable) * 100);
 
   // Say it once, above the numbers, so a count of "unfinished at archive" is not read as
@@ -3181,7 +3181,7 @@ function renderDetailSummary() {
 }
 
 function detailTaskMatches(task, filters) {
-  if (filters.status === "pending" && task.completed) return false;
+  if (filters.status === "pending" && (task.completed || task.descoped)) return false;
   if (filters.status === "completed" && !task.completed) return false;
   if (filters.query) {
     const haystack = `${task.id || ""} ${task.title || ""} ${task.description || ""}`.toLowerCase();
@@ -3207,9 +3207,10 @@ function renderDetailBody() {
     const isCurrent = detailFeature && version.id === detailFeature.currentVersion;
     const s = tasks.summary || { total: 0, completed: 0, pending: 0, percent: 0 };
 
-    // An archived version is history, not a queue. Its remaining tasks are the ones it
-    // shipped without - showing them under "All phases" made a closed feature look like
-    // live work, and a "Pending" filter over it looked like a bug. Summarised instead.
+    // An archived version is history, not a queue. Listing every one of its tasks under
+    // "All versions" buried the version actually in flight; the ones that still carry
+    // withdrawn or unfinished work are summarised below the list instead. Choosing the
+    // version above lists all of it, descoped and unfinished tasks included.
     if (version.phase === "completed" && !filters.version) {
       if (s.pending > 0 || s.descoped > 0) retired.push({ version, s });
       continue;
@@ -3226,20 +3227,21 @@ function renderDetailBody() {
 
       versionTaskCount += visible.length;
       const doneCount = visible.filter((t) => t.completed).length;
+      const resolvedCount = visible.filter((t) => t.descoped).length;
 
       phaseBlocks.push(`
         <div class="detail-phase">
           <div class="detail-phase-head">
             <span class="detail-phase-id">${escapeHtml(p.phaseId)}</span>
             <span class="detail-phase-name">${escapeHtml(p.name)}</span>
-            <span class="detail-phase-count">${doneCount}/${visible.length}</span>
+            <span class="detail-phase-count">${doneCount}/${visible.length - resolvedCount}</span>
           </div>
           <ul class="detail-task-list">
             ${visible
               .map(
                 (t) => `
-              <li class="detail-task ${t.completed ? "done" : "pending"}">
-                <span class="detail-task-check">${t.completed ? "✓" : "○"}</span>
+              <li class="detail-task ${t.completed ? "done" : t.descoped ? "descoped" : "pending"}">
+                <span class="detail-task-check">${t.completed ? "✓" : t.descoped ? "⊘" : "○"}</span>
                 <div class="detail-task-body">
                   <div class="detail-task-title">
                     <span class="detail-task-id">${escapeHtml(t.id)}</span>
@@ -3261,6 +3263,13 @@ function renderDetailBody() {
                             .map((a) => `<span class="chip slate">${escapeHtml(a)}</span>`)
                             .join("")}
                         </div>`
+                      : ""
+                  }
+                  ${
+                    t.descoped && t.resolution
+                      ? `<div class="detail-task-resolution">⊘ ${escapeHtml(
+                          t.resolution.kind
+                        )}: ${escapeHtml(t.resolution.reason || "")}</div>`
                       : ""
                   }
                 </div>
@@ -3313,13 +3322,13 @@ function renderDetailBody() {
           <span class="detail-version-counts">
             <span class="chip green">${s.completed} done</span>
             ${s.pending ? `<span class="chip amber">${s.pending} unfinished at archive</span>` : ""}
-            ${s.descoped ? `<span class="chip slate">${s.descoped} descoped</span>` : ""}
+            ${s.descoped ? `<span class="chip slate">${s.descoped} withdrawn</span>` : ""}
           </span>
         </div>
         <div class="li-meta">
-          Archived. Its task list is kept as history and is no longer shown as queue work.
-          ${s.pending ? `The ${s.pending} task${s.pending === 1 ? "" : "s"} above were still marked incomplete when the version closed.` : ""}
-          Pick the version above to read them.
+          Archived history, not queue work.
+          ${s.pending ? `The ${s.pending} task${s.pending === 1 ? "" : "s"} still incomplete above were left open when the version closed.` : ""}
+          Pick ${escapeHtml(version.id)} in the version filter to read the full list.
         </div>
         `
       )
