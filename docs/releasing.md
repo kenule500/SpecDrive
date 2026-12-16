@@ -173,10 +173,19 @@ Give it a few minutes and it appears. `--otp` avoids the whole detour.
 
 ## Provenance
 
-npm normally attaches a provenance attestation to OIDC publishes. It is skipped
-for **private** source repositories, which is the case for
-`kenule500/SpecDrive`, so releases will not show a provenance badge on npm.
-Publishing itself is unaffected.
+Every OIDC publish carries an npm attestation and an SLSA build-provenance
+statement, and npmjs.com shows the tick badge next to any version that has one.
+Releases before 1.1.2 were published with an npm token, which attaches no
+attestation, so 1.1.2 was the first version to show the badge.
+
+The source repository can stay private. The attestation only pins the workflow
+run that built the tarball (`actions/runs/<id>`), so anyone can verify that a
+release came from `.github/workflows/publish.yml` at tag `vX.Y.Z`. It does not
+reveal the repository contents. To check it yourself:
+
+```bash
+npm audit signatures
+```
 
 ## Switching the gate to a GitHub environment later
 
