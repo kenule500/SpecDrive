@@ -2,6 +2,10 @@
   "name": "specdrive-cli",
   "version": "1.1.2",
   "description": "SpecDrive enterprise spec-driven development CLI",
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  },
   "bin": {
     "sdrive": "src/index.js"
   },
