@@ -9,14 +9,40 @@ a major release with a migration.
 
 ---
 
-## Unreleased
+## 1.1.2 — 2026-12-16
+
+**A version can no longer be archived with unfinished tasks, and the docs have a home that answers.**
+
+Two fixes and a documentation address change. CLI names and flags, `--json`
+payloads, exit codes `0`–`9`, the `.sdrive/` layout, the governance schemas, and
+the MCP tools are unchanged, so this is a patch. **After upgrading, run
+`sdrive update` in each existing project** — the archive re-check ships with the
+command definitions, so a project keeps the 1.1.1 behaviour until it is updated.
+
+### Fixed
+
+- **`sdrive archive` re-counts tasks when it finalizes.** The archive reported the
+  task counts it had read earlier and then wrote the version as finished, so a
+  `tasks.json` that still had open tasks could be archived anyway. It now counts
+  again at the moment of finalizing and refuses with exit code `3`, naming the
+  unfinished tasks. A task with a `resolution` block (recorded, descoped work)
+  counts as finished; a bare `completed: false` blocks. Versions already archived
+  are not re-opened.
+- **`sdrive verify` accepts `./` again.** A plan path written as `./src/app.js`
+  collapsed to `/src/app.js` and was reported as missing code.
+- **The dashboard counts withdrawn tasks as resolved.** Tasks carrying a
+  `resolution` no longer read as outstanding in the per-feature list or in
+  archived-version rows, so descoped work does not look like a stalled queue, and a
+  retired version no longer shows its gates as still owed.
+
+### Changed
 
 **The documentation is published at <https://specdrive-docs.vercel.app/>.**
 
 The README and the `homepage` field pointed at a GitHub Pages address that never
 answered, because the docs repository is private and Pages needs a public one. Both
-now name the site that is actually serving. Nothing to run after upgrading; the CLI
-is unchanged.
+now name the site that is actually serving. The site now also puts the SpecDrive
+mark on the browser tab.
 
 ## 1.1.0 — 2026-11-19
 
